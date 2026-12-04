@@ -4,10 +4,10 @@
 
 ## Versión y acceso
 
-- URL pública: pendiente de despliegue y comprobación HTTP; no usar `argon.test` como URL navegable.
+- **URL pública verificada:** https://argon-sysforce-demo.vercel.app/ (HTTP real y navegador, escritorio/móvil).
 - Repositorio: https://github.com/LuisRodrigo2024/SYSFORCE-ARGON
 - Rama de entrega: `feature/frontend`, conservando el punto de control `4aa19bf0695d7c7e24a06fab945c2b69bf0474cc`.
-- Identificar el commit exacto con `git rev-parse HEAD`. El estado de publicación y las evidencias de Encargo 03 se registran en [PUBLICACION.md](PUBLICACION.md).
+- **Commit publicado y desplegado del prototipo:** [`365c1b091a42e0c7bbeef892b4f19b015e6d21d4`](https://github.com/LuisRodrigo2024/SYSFORCE-ARGON/commit/365c1b091a42e0c7bbeef892b4f19b015e6d21d4). [Rama GitHub](https://github.com/LuisRodrigo2024/SYSFORCE-ARGON/tree/feature/frontend). La actualización documental de cierre puede tener un commit posterior sin cambios de aplicación. Evidencias y límites en [PUBLICACION.md](PUBLICACION.md).
 - [Especificación funcional](../../../docs/ESPECIFICACION_FUNCIONAL.md), [mapeo completo](MAPEO_FUNCIONAL_BACKEND.md) y [auditoría aprobada del prototipo](AUDITORIA_INTEGRAL_ARGON.md).
 
 ## Ejecución
@@ -16,7 +16,7 @@ Node 22.12 o superior. Desde `app/frontend/`: `npm ci`, `npm run dev`. Para prod
 
 Validar con `npm run typecheck`, `npm run lint`, `npm run test:unit`, `npm run build`, `npm test` y `npm run format:check`. Instalar Chromium mediante `npx playwright install chromium` si falta. El modo interceptado `ARGON_OFFLINE_TESTS=1` solo comprueba el build y no acredita hosting.
 
-Vercel: raíz **app/frontend**, framework Vite, instalación `npm ci`, build `npm run build`, salida `dist`. `vercel.json` contiene el fallback SPA. Publicar esta rama sin integrar a main. Ninguna variable de entorno del backend es necesaria para esta demo.
+Vercel: raíz **app/frontend**, framework Vite, instalación `npm ci`, build `npm run build`, salida `dist`. `vercel.json` contiene el fallback SPA. Vercel está vinculado al repositorio y sigue `feature/frontend`; desplegar esta rama sin integrar a main. Ninguna variable de entorno del backend es necesaria para esta demo.
 
 ## Frontera funcional
 
@@ -50,3 +50,11 @@ Con Evelyn y Brian: transporte/endpoints y agrupación de operaciones; catálogo
 **H12 sigue abierto para integración:** los tipos internos contienen restricciones de demo: `WeatherGrid.coordinates: null`, `ServiceStatus.geographicCoverage: 'unverified'`, `samplingPolicy: 'previous-full-hour'` y `Stage.syntheticCell` requerida. Ampliar o separar modelos y adaptar datos después del acuerdo; validar coordenadas reales, política temporal y ausencia de celda sintética. No conectar datos reales mediante casts ni presentar estos literales como contrato definitivo.
 
 Fechas internas ISO UTC; entrada/presentación Perú UTC−5, `America/Lima`. `null` significa desconocido/ausente y no cero. Sin inferir precipitación, ráfagas, seguridad, cierres ni precisión del modelo. La aprobación del prototipo no acredita producción ni integración.
+
+## Aceptación de la entrega
+
+Publicado desde GitHub en Vercel Hobby, sin backend ni claves. Se verificaron seis pantallas y recargas directas en escritorio/móvil, recursos estáticos 200 e íntegros, consulta puntual, evaluación de dos alternativas, selección y ficha, laboratorio y menú móvil. Marca de datos simulados visible en todas las pantallas. Sin bloqueo de autenticación pendiente.
+
+TypeScript, ESLint, build, formato, 9/9 motor y 72/72 Playwright interceptadas aprobados previamente. La suite CLI contra el hosting no se aprobó: Chromium recibió `ERR_NETWORK_ACCESS_DENIED` en los 72 casos. La verificación HTTP/navegador real se documenta por separado y no se presenta como sustitución de ese resultado automatizado.
+
+**Dictamen:** listo para entrega interna del prototipo simulado. Integración real y adaptación H12 pendientes del acuerdo conjunto. No hay merge a main ni cambios de diseño. Las evidencias locales del hosting están en `app/frontend/test-results/encargo-03/hosting-20261204/`.

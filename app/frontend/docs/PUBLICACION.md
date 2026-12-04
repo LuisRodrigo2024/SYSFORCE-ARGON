@@ -1,59 +1,69 @@
-# ARGON — Publicación, Encargo 03
+# ARGON — Publicación definitiva, Encargo 03
 
-4 de diciembre de 2026, America/Lima. Publicación autorizada por el responsable; conservar rama `feature/frontend` y ascendencia `4aa19bf`. Sin merge, backend real, cambios de diseño ni servicios de pago.
+4 de diciembre de 2026, America/Lima. **Publicado y aceptado para entrega interna como prototipo funcional simulado.** Sin cambios de diseño, merge a main ni integración real.
 
-## Verificaciones ejecutadas
+## URL y trazabilidad
 
-| Control             | Resultado efectivo                                                                            |
-| ------------------- | --------------------------------------------------------------------------------------------- |
-| TypeScript          | Aprobado                                                                                      |
-| ESLint              | Aprobado                                                                                      |
-| Motor               | 9/9, 1664.57 ms                                                                               |
-| Build               | Aprobado, Vite 7.3.8, 5.72 s                                                                  |
-| Playwright          | 72/72, 70.04 s, cuatro tamaños; 0 omitidas/fallidas/flaky                                     |
-| Formato global      | Aprobado también después de consolidar documentación                                          |
-| Secretos/artefactos | 76 candidatos revisados, nueve JSON; 0 coincidencias en el escaneo; staging bloqueado y vacío |
+- **Prototipo navegable:** https://argon-sysforce-demo.vercel.app/
+- **Repositorio:** https://github.com/LuisRodrigo2024/SYSFORCE-ARGON
+- **Rama publicada y desplegada:** `feature/frontend`.
+- **Commit del prototipo verificado:** `365c1b091a42e0c7bbeef892b4f19b015e6d21d4` ([GitHub](https://github.com/LuisRodrigo2024/SYSFORCE-ARGON/commit/365c1b091a42e0c7bbeef892b4f19b015e6d21d4)). Conserva el punto de control `4aa19bf`.
+- **Vercel:** proyecto `argon-sysforce-demo`, plan Hobby, repositorio GitHub conectado; Production sigue `feature/frontend`. Aquí Production es el entorno de hosting del prototipo y no significa aceptación del producto real.
+- **Despliegue verificado:** `dpl_6yzV3p5Myr45716nxSznDRTdRAZn`, [detalle de Vercel](https://vercel.com/luis-rodrigo-nunezs-projects/argon-sysforce-demo/6yzV3p5Myr45716nxSznDRTdRAZn), estado **Ready**, duración mostrada 16 s; build Vite 2.23 s.
+- **main intacta:** `371c857b867ba6ff62a84ca3b477eba6e5d8da3c`. El árbol local estaba limpio al retomar este cierre; los cambios posteriores son la actualización de estos documentos.
 
-La suite usó el build recién compilado por interceptación, **no HTTP real**. Registros en `test-results/encargo-03/`, excluidos de Git. Se conserva intacta la evidencia de 02.1.
+Se creó el proyecto vacío antes de conectarlo a GitHub para configurar la rama autorizada sin desplegar main. Raíz **app/frontend**, framework Vite, instalación `npm ci`, build `npm run build`, salida `dist`; fallback SPA en `vercel.json`. Sin variables del backend ni servicios de pago. El ZIP estático preparado previamente no fue la fuente del despliegue definitivo.
 
-## HTTP, Git y hosting
+## Verificaciones efectivas
 
-Vite inició en `http://127.0.0.1:5183`, pero Invoke-WebRequest y el navegador real agotaron la conexión. La política automática rechazó la solicitud de permisos adicionales para comprobar HTTP local. No se ha acreditado su funcionamiento por red.
+| Control                               | Resultado y modalidad                                                                                                                                                                                   |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| TypeScript / ESLint / build / formato | Aprobados en la verificación local de Encargo 03; sin cambios posteriores de código                                                                                                                     |
+| Motor simulado                        | 9/9 aprobadas; 1664.57 ms                                                                                                                                                                               |
+| Playwright sobre build interceptado   | 72/72 aprobadas, 70.04 s, cuatro tamaños; resultado previo conservado                                                                                                                                   |
+| Playwright CLI contra URL pública     | **No aprobado: 72 fallos por `ERR_NETWORK_ACCESS_DENIED` al navegar**, 47.00 s; el Chromium de terminal no pudo acceder a red. No se atribuyen a una regresión ni se cuentan como aprobados             |
+| HTTP real sin cookies                 | **9/9 respuestas 200**: seis rutas, JS, CSS y favicon; MIME correctos                                                                                                                                   |
+| Integridad de recursos                | JS, CSS y favicon públicos idénticos byte a byte al build local; SHA-256 registrados                                                                                                                    |
+| Navegador real por HTTPS              | **6/6 pantallas con apertura directa y recarga**, en escritorio y móvil 390×844; encabezado correcto, aviso demo visible y sin overflow horizontal                                                      |
+| Flujo de negocio real en navegador    | Explorar → consulta puntual → planificar → evaluar dos alternativas → seleccionar B → ficha; laboratorio y evaluación móvil comprobados                                                                 |
+| Consola observada                     | Sin errores en la inspección del navegador real; no sustituye toda la suite automatizada                                                                                                                |
+| Localización Perú                     | UTC−5/`America/Lima`, fecha nativa observada 05/12/2026 y horas en 24 h; sin inconsistencia que requiera modificar interfaz                                                                             |
+| Secretos y exclusiones                | Escaneo previo sin coincidencias de secretos; dependencias, dist, logs y evidencias excluidos. La revisión de origen/staging se conservó; el responsable realizó el commit/push y confirmó árbol limpio |
 
-Git remoto por terminal devolvió conexión restablecida y `gh auth status` agotó el handshake TLS. El conector de GitHub sí lee el repositorio; al inspeccionarlo no existían la rama remota ni el commit local `4aa19bf`. Publicar una instantánea con otra historia perdería la continuidad solicitada, por lo que se conserva la ascendencia local.
+Rutas comprobadas por HTTP y por navegador con recarga:
 
-Vercel es accesible con sesión iniciada. Se prepara `app/frontend/vercel.json`: Vite, build, salida dist y fallback SPA, conforme a https://vercel.com/docs/frameworks/frontend/vite. El resultado del despliegue y su URL deben comprobarse antes de declarar publicación completa.
+| Pantalla | Ruta           | HTTP     | Escritorio y móvil                                           |
+| -------- | -------------- | -------- | ------------------------------------------------------------ |
+| S01      | `/`            | 200 HTML | Apertura/recarga correctas                                   |
+| S02      | `/explorar`    | 200 HTML | Apertura/recarga correctas                                   |
+| S03      | `/planificar`  | 200 HTML | Apertura/recarga correctas                                   |
+| S04      | `/comparar`    | 200 HTML | Recuperación sin sesión de evaluación; sin error del hosting |
+| S05      | `/ficha`       | 200 HTML | Recuperación sin sesión de evaluación; sin error del hosting |
+| S06      | `/laboratorio` | 200 HTML | Apertura/recarga y controles correctos                       |
 
-También se creó un Site alternativo, todavía **sin versión publicada**; su preparación de repositorio falló por conexión restablecida. No se presenta su URL prevista como entrega navegable.
+Las seis rutas retornan el mismo index HTML (715 bytes), acreditando el fallback SPA real. Con sesión React activa, S04 y S05 muestran la evaluación y alternativa seleccionadas; una recarga inicia otra sesión y ofrece recuperación desde el planificador, comportamiento documentado.
 
-## Localización y límites
+Demostración observada: Cumbres, 5 dic 2026, 05:00/09:00, mínima deseada 5 °C. A: mínima 1.9 °C, fuera de preferencias; B: 7.4 °C, cumple; ambas con recursos/acceso por confirmar. Seleccionar B conserva 09:00 y 7.4 °C en ficha. Laboratorio: humedad, 10:00, celda ARGON (15,8), 58.8 %. Menú y evaluación funcionan a 390 px. Todos son valores **simulados**.
 
-La conversión de fecha/hora usa UTC−5 y la presentación `es-PE`/`America/Lima`. No se detectó un error real de conversión; no se cambió la interfaz. El formato del selector nativo depende del navegador/sistema. La marca de datos simulados se conserva en el layout común de las seis pantallas.
+## Evidencia reproducible
 
-H12 y acuerdos de datos reales continúan en [ENTREGA_BACKEND.md](ENTREGA_BACKEND.md). No se repite la auditoría estética ni se altera su rúbrica.
+Directorio local excluido de Git: `test-results/encargo-03/hosting-20261204/`.
 
-## Bloqueos concretos y continuación mínima
+- `http-evidence.json`: URL, fecha de verificación UTC, nueve estados/MIME/tamaños/hashes, sin cookies ni interceptación.
+- `browser-evidence.json`: observaciones del navegador real, seis rutas y recargas en escritorio/móvil, flujo y límites; no es un reporte de la suite CLI.
+- `playwright-http.json`, `playwright-http.log`, `verification/`: intento remoto bloqueado y trazas. No confundir con el reporte satisfactorio interceptado de `test-results/encargo-03/playwright.json`.
+- `playwright.http.config.ts`: configuración temporal del destino real, sin cambiar la configuración habitual versionada. Desde app/frontend: `npm test -- --config=test-results/encargo-03/hosting-20261204/playwright.http.config.ts` en un entorno con acceso de Chromium a red. Usar otra carpeta de salida para conservar evidencia.
 
-**Staging/commit/push pendientes:** `git add --all -- app/frontend` devolvió `Unable to create .git/index.lock: Permission denied`. El índice sigue vacío y HEAD permanece en `4aa19bf0695d7c7e24a06fab945c2b69bf0474cc`. No se ejecutó commit ni push de una versión incompleta. El frontend tiene permisos de escritura, pero los metadatos Git están protegidos. No se modificaron permisos ni se trasladó el índice para eludir la restricción.
+La inspección visual del navegador incluyó S01 de escritorio y S06 móvil. No se repitió la auditoría estética ni se cambió su rúbrica.
 
-En una terminal propia con permisos normales, desde la raíz del repositorio, comprobar la rama y ejecutar secuencialmente, deteniéndose ante cualquier error:
+## Bloqueos resueltos y limitaciones
 
-```powershell
-git branch --show-current
-# Debe ser feature/frontend
-git add --all -- app/frontend
-git diff --cached --check
-git diff --cached --name-status
-# Revisar: solo frontend, sin node_modules, dist, capturas, logs ni credenciales.
-git commit -F app/frontend/test-results/encargo-03/COMMIT_MESSAGE.txt
-git push -u origin feature/frontend
-git rev-parse HEAD
-```
+El responsable resolvió Git, creó y publicó `365c1b0`; se verificó mediante repositorio local y conector GitHub. Vercel permitió operar con sesión activa y completar el despliegue: **no persiste bloqueo de autenticación**. No se manipuló la configuración 2FA ni se solicitaron credenciales.
 
-**Vercel preparado, sin desplegar:** se cargó el ZIP estático de 77 archivos (aproximadamente 1.4 MB descomprimidos), con CSS/JS/fuentes locales, favicon, index y fallback SPA. El equipo seleccionado muestra plan Hobby. El flujo presentó el aviso «Secure Your Account with 2FA». La revisión automática rechazó pulsar «Skip Setup» por considerarlo una decisión de seguridad de la cuenta que necesita intervención humana. El responsable debe resolver personalmente ese aviso; después se puede nombrar el proyecto `argon-sysforce-demo` y desplegar sin contratar servicios de pago.
+El bloqueo de HTTP local de la etapa previa sigue como antecedente; ahora el hosting público sí se comprobó por peticiones reales y navegador. Persiste únicamente la restricción de red del Chromium ejecutado por terminal; por eso no se declara aprobada la suite automatizada remota completa.
 
-Paquete preparado: `test-results/encargo-03/ARGON_PUBLICACION_STATIC.zip`. Esta publicación manual usa el build validado; no acredita que la rama esté publicada en GitHub ni crea integración continua. Para despliegues desde Git, conservar raíz `app/frontend` y publicar la rama después de resolver el bloqueo Git.
+Advertencias del build de Vercel: engines Node abierto (`>=22.12.0`, puede variar de major), opción npm `cache-dir` y versión ESLint declarada sin soporte; además npm informó scripts de instalación de esbuild no cubiertos por allowScripts. El build terminó correctamente y npm reportó cero vulnerabilidades en esa instalación. No se actualizaron dependencias ni permisos para silenciar avisos.
 
-**URL pública verificada: ninguna todavía.** Están pendientes inicio, seis rutas, recarga directa, recursos estáticos, móvil y flujo de evaluación por HTTP en el destino real. No se sustituyen esas comprobaciones por las 72 pruebas interceptadas.
+H12 sigue pendiente para integración: adaptar los tipos de coordenadas/cobertura/muestreo/celda sintética después del acuerdo con Evelyn y Brian. Horizonte fijo sintético 4–12 dic 2026; sin pronósticos, disponibilidad, acceso o seguridad reales certificados. No se validaron dispositivos físicos, lector de pantalla ni producción con backend/modelo.
 
-**Dictamen provisional:** listo para coordinación funcional interna con Evelyn/Brian como simulación; entrega pública y trazabilidad remota bloqueadas hasta completar los pasos anteriores y verificar el hosting. No equivale a aceptación de producción o integración real.
+**Dictamen definitivo de Encargo 03:** preparado para entrega interna y demostración navegable del prototipo simulado. URL pública y trazabilidad GitHub/hosting verificadas; limitación explícita de automatización remota y H12 reservados para su etapa correspondiente. [Entrega para Evelyn y Brian](ENTREGA_BACKEND.md).
