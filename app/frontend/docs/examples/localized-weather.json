@@ -1,0 +1,44 @@
+{
+  "isDemo": true,
+  "provisional": true,
+  "operation": "OP02",
+  "note": "Ejemplo del prototipo, no contrato API definitivo. Sin endpoints acordados.",
+  "payload": {
+    "request": {
+      "itineraryId": "demo-ridge",
+      "stageId": "r-ascent",
+      "date": "2026-12-05",
+      "time": "06:15"
+    },
+    "response": {
+      "isDemo": true,
+      "itineraryId": "demo-ridge",
+      "stageId": "r-ascent",
+      "estimatedAt": "2026-12-05T11:15:00.000Z",
+      "syntheticCell": {
+        "row": 32,
+        "column": 15
+      },
+      "dataState": "available",
+      "reason": null,
+      "condition": {
+        "temperatureC": 1.9409698460208915,
+        "humidityPct": 74.59291951384209,
+        "uMps": 4.429411764705882,
+        "vMps": 1.1431399477766213,
+        "windKmh": 16.46836025470867,
+        "windDirectionDegrees": 255.52890615830904
+      },
+      "metadata": {
+        "isDemo": true,
+        "source": "Escenario sintético ARGON; no es un pronóstico real",
+        "issuedAt": null,
+        "generatedAt": null,
+        "modelVersion": null,
+        "validAt": "2026-12-05T11:00:00.000Z",
+        "samplingPolicy": "previous-full-hour",
+        "spatialReference": "synthetic-grid"
+      }
+    }
+  }
+}

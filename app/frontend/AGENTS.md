@@ -1,39 +1,62 @@
 # ARGON frontend — continuidad
 
-ARGON apoya planificación turística con meteorología por etapa y hora; no certifica seguridad. Leer `../../docs/ESPECIFICACION_FUNCIONAL.md`, `../../docs/CONTRIBUTING.md`, README y VALIDACION. La especificación rige el producto; el encargo del usuario delimita la etapa.
+## Etapa vigente: Encargo 03
 
-## Estado aprobado y límites
+El responsable aprobó Encargos 01, 02 y 02.1 como prototipo simulado y autorizó staging, commit, push de `feature/frontend` y publicación sin pago. Conservar ascendencia `4aa19bf`, cambios aprobados y avisos de demo. No merge, rediseño ni integración real. Las prohibiciones históricas de la auditoría describen esa etapa y no bloquean esta autorización.
 
-Encargo 01 consolidado: S01 y layout aprobados, seis rutas y S02–S06 provisionales. Rama `feature/frontend`, lockfile presente. El responsable confirmó desde PowerShell local: instalación (205 paquetes, 0 vulnerabilidades reportadas por npm en esa ejecución), Node 24.19.0, npm 11.17.0, Vite 7.3.8, dev/tipado/lint/build satisfactorios (build 2.67 s) y Playwright 20/20 en 36.7 s. Aprobación visual manual de escritorio; el agente de cierre inspeccionó ocho capturas existentes sin repetir esas ejecuciones. Ver procedencia en VALIDACION.
+Leer `docs/ENTREGA_BACKEND.md` y `docs/PUBLICACION.md` para el estado efectivo. Las 72 pruebas interceptadas no acreditan HTTP; no declarar URL pública hasta comprobarla en navegador. Vercel utiliza raíz app/frontend y vercel.json con fallback SPA. No versionar artefactos ni credenciales de hosting.
 
-- No reconstruir el frontend aprobado ni iniciar Encargo 02 sin nuevo encargo.
-- Cambiar solo `app/frontend/` salvo autorización; conservar documentación compartida, backend, modelo, datos, entrenamiento y scripts oficiales.
-- Revisar Git local/remoto. Sin commits ni push sin aprobación expresa; no reset/clean/force ni sobrescribir cambios ajenos. No eludir protecciones del entorno.
-- La especificación funcional sin rastrear preexistente queda fuera del commit frontend propuesto, salvo autorización específica posterior.
-- No delegar automáticamente. Evitar dependencias y carpetas sin uso real.
+## Continuidad tras Encargo 02.1
 
-## Arquitectura y código
+Leer `docs/AUDITORIA_INTEGRAL_ARGON.md` antes de otra iteración. No confundir el estado inicial de Encargo 02 con las correcciones actuales. Mantener avisos de consulta anterior en S02 y en texto copiable S05; asociaciones aria-invalid/aria-describedby y foco de validación; resumen S03 con restricciones y acceso directo en pantallas estrechas; etiquetas estables de alternativas en gráficos; leyenda común previa a las matrices y conteos de celdas ausentes.
 
-React + TypeScript estricto + Vite + Tailwind v4 + React Router + Lucide; versiones resueltas en package-lock.json y README. `app/`: inicio/router; `config/`: navegación y trazabilidad; `pages/`: pantallas; `components/`: UI/layout/tourism/weather/feedback; `hooks/`: estado de consulta; `types/`: modelos internos; `mocks/`: fixtures; `services/`: proveedor; `lib/`: formato; `styles/`: tokens/reglas.
+72/72 Playwright y 9/9 motor ejecutados en 02.1. Navegador del entorno localizado mediante PLAYWRIGHT_BROWSERS_PATH; validación funcional por interceptación del build real. HTTP local bloqueado por socket; no darlo por aprobado. Formato global aprobado tras corregir los siete archivos heredados, con autorización expresa del cierre. Evidencia en test-results/argon-audit, excluida de Git. Nunca reutilizar una carpeta de salida si contiene evidencia que deba conservarse; el script audit-probe rechaza sobrescrituras.
 
-Pantalla consulta hook, hook consulta ProductService y servicio usa proveedor intercambiable. No importar fixtures desde pantallas. Implementadas OP01 y estado mínimo OP05; ampliar otras operaciones cuando corresponda. No imponer JSON/endpoints a backend. Mantener cancelación, carga/error/vacío/reintento, tipado sin any y estado React sencillo. Añadir contexto de sesión cuando S03/S04 lo requieran, sin persistencia empresarial.
+La frontera ProductService es sustituible, pero los tipos actuales contienen convenciones de demo (coordinates null, geographicCoverage unverified y samplingPolicy acotada). Adaptarlos después del acuerdo con Evelyn/Brian, sin presentar esos literales como contrato definitivo. No iniciar integración, commit, staging, push o despliegue en nombre de esta auditoría.
 
-## Diseño y dominio
+Leer `../../docs/ESPECIFICACION_FUNCIONAL.md`, `../../docs/CONTRIBUTING.md`, README, VALIDACION y `docs/MAPEO_FUNCIONAL_BACKEND.md`. La especificación rige el producto; el encargo del usuario delimita la etapa.
 
-Conservar identidad gráfica, paleta, Manrope/Inter locales, layout, navegación lateral, arquitectura modular, servicios/mocks separados, componentes reutilizables y stack actual. Reutilizar ActionLink, Button, Badge, SectionHeading, Feedback, ItineraryCard, ForecastProvenance y ResolutionStory. Tokens en global.css; controles de 44 px, foco visible, teclado, adaptación y movimiento reducido. No simular controles operativos para funciones pendientes.
+## Estado y colaboración
 
-Mocks deterministas con marca visible. Itinerarios ficticios, cobertura pendiente y coordenadas null. No inventar meteorología, emisión, precisión, acceso, disponibilidad, cierres, ahorros o estadísticas empresariales. No inferir precipitación/tormentas/avalanchas desde RH/T/U/V. Sin autenticación, pagos, reservas o P2. No sustituir el modelo obligatorio de Kaggle con otra API.
+Base Encargo 01 aprobada en `4aa19bf`. Encargo 02 construye S01–S06 funcionales con datos simulados, conservando identidad y arquitectura. Rama `feature/frontend`. Los 20 tests del Encargo 01 fueron confirmados por el responsable; las nuevas verificaciones se registran separadamente en VALIDACION.
 
-Presentación: °C, %, km/h, America/Lima; separar emisión y hora válida. Acordar conversiones/muestreo con backend. GFS 17×13, fila 0 norte; modelo 70×35, fila 0 sur; columna 0 oeste. No extrapolar cobertura. Mayor resolución no garantiza precisión.
+- Cambiar solo `app/frontend/` salvo autorización; conservar backend, modelo, datos, notebooks, scripts oficiales y especificación.
+- No commits, merges, push o despliegue sin aprobación expresa. No reset/clean/force ni sobrescribir trabajo ajeno. Revisar Git y comunicar límites sin eludir protecciones.
+- No reconstruir el proyecto ni sustituir el stack. No delegar automáticamente. Reutilizar dependencias existentes.
+- Sin P2, cuentas, pagos, reservas, mensajes automáticos o backend paralelo.
 
-Mejoras aprobadas para un encargo posterior: textos secundarios algo mayores, menor espacio innecesario en vistas operativas, breadcrumbs contextuales, integrar las vistas provisionales al hacerlas funcionales y priorizar productividad/densidad en S03/S04/S06. No aplicarlas durante este cierre.
+## Arquitectura y estado
 
-## Reproducibilidad y validación
+React + TypeScript estricto + Vite + Tailwind v4 + Router + Lucide. Versiones resueltas en lockfile. Pantalla → hook/contexto → ProductService → proveedor intercambiable. No importar fixtures desde pantallas ni imponer endpoints o JSON definitivos a backend.
 
-Desde este directorio: `npm ci`; `npm run dev`; `npm run typecheck`; `npm run lint`; `npm run build`; `npx playwright install chromium`; `npm test`; `npm run format:check`. Usar npm install solo al cambiar deliberadamente dependencias; conservar y versionar lockfile.
+`PlanningProvider` conserva catálogo, disponibilidad, borrador, evaluación y alternativa seleccionada. Recarga sin resultados recupera desde planificador; no persistencia empresarial. `useQuery` descarta respuestas de consultas anteriores; `useEvaluationAction` cancela evaluaciones abandonadas y conserva la solicitud evaluada. No presentar resultados anteriores como aplicados a un borrador modificado.
 
-Excluir node_modules, dist, reportes, test-results, archivos locales y *.tsbuildinfo; no excluir package-lock.json de Git. Las capturas y reportes son evidencia local regenerable. No modificar ni borrar evidencia ajena para documentar una revisión.
+OP01–OP06 en services/product-service.ts; OP06 mantiene métricas/versiones reales desconocidas. Tipos en types/domain.ts, validación compartida en features/planning/validation.ts, motor en mocks/. Mantener carga/error/reintento/vacío, unknown/null y no aplicable diferenciados, tipado sin any y reglas de demo fuera de componentes.
 
-Revisar seis rutas, selección, retroceso, recarga/directas/404, consola/recursos, estados, foco, contraste y desbordamiento. Tamaños: 1440×900, 1280×800, 768×1024 y 390×844. Distinguir siempre ejecución automatizada, revisión visual manual e inspección de artefactos; atribuir resultados reportados al responsable y no presentarlos como una nueva corrida del agente. Registrar solo verificaciones realmente realizadas o confirmadas, con su fuente. Una captura generada no equivale a aprobación visual automática.
+## Datos y dominio
 
-Publicación futura requiere fallback SPA a index.html; no publicar fuera del alcance autorizado. La aceptación P0 con backend/modelo real sigue pendiente.
+Fixtures deterministas con marca de demostración visible. Itinerarios ficticios, cobertura pendiente, coordenadas/elevaciones null y celdas sintéticas. OP02/03 usan el mismo campo que la grilla fina OP04; GFS simulado promedia muestras de ese campo. El error recuperable del 7 dic se aísla por solicitud/instancia; no aleatoriedad meteorológica.
+
+Paso = salida + minutos acumulados; muestreo provisional en hora completa anterior, sin interpolación. Horizonte sintético fijo 4–12 dic 2026; validar todo el recorrido. No convertir estas convenciones en decisiones definitivas del backend.
+
+UI °C, %, km/h, America/Lima; U/V m/s y dirección meteorológica en grados. Fechas UTC ISO; emisión y hora válida separadas. GFS 17×13, fila 0 norte; salida 70×35, fila 0 sur; columna 0 oeste. Canvas invierte solo la presentación para norte arriba. Las grillas JSON de ejemplo contienen celdas de muestra identificadas, no matrices completas.
+
+`npm run examples` regenera nueve ejemplos desde el proveedor, manteniendo isDemo/provisional. Acordar con Evelyn/Brian: transporte, catálogo, dominio, ejes, muestreo, conversiones, indicadores, caché, disponibilidad, errores y versión del modelo. No escribir ejemplos incoherentes a mano.
+
+No afirmar seguridad, precisión, acceso, disponibilidad, cierres o ahorros sin evidencia. No inferir precipitación/tormentas/avalanchas desde RH/T/U/V. No llamar ráfagas al máximo muestreado ni interpretar preferencias como estándares oficiales o probabilidades de seguridad. No sustituir el modelo de Kaggle por otra API.
+
+## Diseño
+
+Conservar paleta andina, sidebar azul profundo, Manrope/Inter locales, Lucide, SVG originales y layout adaptable. S01 editorial; pantallas operativas con productividad, densidad y legibilidad. Base en global.css y operaciones en operations.css.
+
+Reutilizar UI/layout/feedback, Panel/Field/Notice/Value/DataProvenance, StageTable, EvolutionChart y GridPanel. Etiquetas, foco, teclado y controles de 44 px. Gráficos con unidades, tiempo transcurrido, escala comparable y huecos sin conectar; tabla/tarjetas complementarias. Canvas consultable por puntero, flechas e índices. Ficha reutiliza OP03 y permite copia manual si el portapapeles no está disponible. No crear controles sin comportamiento.
+
+## Ejecución y validación
+
+Desde aquí: `npm ci`, `npm run dev`, `npm run typecheck`, `npm run lint`, `npm run test:unit`, `npm run build`, `npx playwright install chromium`, `npm test`. Conservar lockfile; npm install solo para cambios deliberados. No desactivar reglas TS/ESLint para pasar controles. Formatear archivos modificados sin alterar otros por conveniencia.
+
+Playwright usa cuatro tamaños y salidas test-results/encargo-02 y playwright-report/encargo-02, separadas de la evidencia anterior. Normalmente inicia servidor 5173; ARGON_TEST_PORT permite otro puerto propio. Si el navegador no accede a red: build y ARGON_OFFLINE_TESTS=1 sirven los bytes reales de dist mediante interceptación en argon.test. Es un origen virtual de pruebas, sin servidor de red ni interfaz sustituta; no acredita TCP/hosting. No usar dist viejo después de cambiar fuente.
+
+Mantener regresión de seis rutas, selección, teclado, recarga/404 y casos de configuración, duplicados, horizonte, preferencias, restricciones, muestras ausentes, reintento, variables/horas/celdas, ficha y cancelación. Pruebas del motor comprueban coherencia OP02/03/04 y determinismo. Inspeccionar capturas reales de seis pantallas, escritorio y móviles; volver a scroll 0 antes de capturar elementos fijos.
+
+Distinguir resultados ejecutados, reportados e inspección visual. Registrar fallos corregidos y limitaciones. Captura generada no equivale a aprobación automática. Excluir node_modules/dist/reportes/capturas/logs/archivos locales/tsbuildinfo; versionar lockfile, código, tests, documentación y ejemplos. Conservar evidencia del responsable. La aceptación final con datos reales sigue pendiente; no publicar sin aprobación.

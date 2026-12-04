@@ -15,14 +15,28 @@ export function useOperationCenter() {
     Promise.all([
       productService.getItineraries(controller.signal),
       productService.getAvailability(controller.signal),
-    ]).then(([itineraries, availability]) => {
-      if (!controller.signal.aborted) setState({ status: 'ready', itineraries, availability });
-    }).catch(() => {
-      if (!controller.signal.aborted) setState({ status: 'error', error: {
-        category: 'unavailable', message: 'No pudimos cargar el catálogo de referencia.', retryable: true,
-      } });
-    });
+    ])
+      .then(([itineraries, availability]) => {
+        if (!controller.signal.aborted) setState({ status: 'ready', itineraries, availability });
+      })
+      .catch(() => {
+        if (!controller.signal.aborted)
+          setState({
+            status: 'error',
+            error: {
+              category: 'unavailable',
+              message: 'No pudimos cargar el catálogo de referencia.',
+              retryable: true,
+            },
+          });
+      });
     return () => controller.abort();
   }, [attempt]);
-  return { state, retry: () => { setState({ status: 'loading' }); setAttempt(value => value + 1); } };
+  return {
+    state,
+    retry: () => {
+      setState({ status: 'loading' });
+      setAttempt((value) => value + 1);
+    },
+  };
 }

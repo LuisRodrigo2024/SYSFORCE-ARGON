@@ -1,23 +1,27 @@
-import { demoAvailability, demoCatalog } from '../mocks/catalog';
-import type { ForecastAvailability, Itinerary } from '../types/domain';
+import { createMockProvider } from '../mocks/mock-provider.ts';
+import type {
+  EvaluationRequest,
+  EvaluationResponse,
+  GridRequest,
+  GridResponse,
+  Itinerary,
+  LocalWeatherRequest,
+  LocalWeatherResponse,
+  ModelInformation,
+  ServiceStatus,
+} from '../types/domain.ts';
 
 export interface ProductService {
-  /** OP01: catalog, including unverified coverage and provenance. */
   getItineraries(signal?: AbortSignal): Promise<Itinerary[]>;
-  /** OP05: absence of a query is distinct from a service failure. */
-  getAvailability(signal?: AbortSignal): Promise<ForecastAvailability>;
+  getAvailability(signal?: AbortSignal): Promise<ServiceStatus>;
+  getLocalWeather(
+    request: LocalWeatherRequest,
+    signal?: AbortSignal,
+  ): Promise<LocalWeatherResponse>;
+  evaluate(request: EvaluationRequest, signal?: AbortSignal): Promise<EvaluationResponse>;
+  getGrids(request: GridRequest, signal?: AbortSignal): Promise<GridResponse>;
+  getModelInformation(signal?: AbortSignal): Promise<ModelInformation>;
 }
 
-const mockProvider: ProductService = {
-  async getItineraries(signal) {
-    signal?.throwIfAborted();
-    return structuredClone(demoCatalog);
-  },
-  async getAvailability(signal) {
-    signal?.throwIfAborted();
-    return structuredClone(demoAvailability);
-  },
-};
-
-// Replace the provider here once the team agrees the API and mapping policy.
-export const productService: ProductService = mockProvider;
+// Provider boundary: replace only after agreeing transport and mapping with backend.
+export const productService: ProductService = createMockProvider();

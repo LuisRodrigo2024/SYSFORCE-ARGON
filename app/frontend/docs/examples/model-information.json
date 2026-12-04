@@ -1,0 +1,13 @@
+{
+  "isDemo": true,
+  "provisional": true,
+  "operation": "OP06",
+  "note": "Ejemplo del prototipo, no contrato API definitivo. Sin endpoints acordados.",
+  "payload": {
+    "isDemo": true,
+    "modelVersion": null,
+    "metrics": null,
+    "officialNotices": "not_consulted",
+    "explanation": "Grillas relacionadas de un campo matemático sintético. No son salidas del modelo real ni una demostración de precisión."
+  }
+}
