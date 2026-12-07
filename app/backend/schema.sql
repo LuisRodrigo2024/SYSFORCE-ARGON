@@ -5,7 +5,12 @@
 CREATE TABLE IF NOT EXISTS rutas_catalogo (
   id          BIGSERIAL PRIMARY KEY,
   nombre      VARCHAR(160) NOT NULL,
-  descripcion TEXT
+  descripcion TEXT,
+  -- agregados a la propuesta original (los necesita el frontend)
+  tipo             VARCHAR(80) NOT NULL DEFAULT 'Recorrido',
+  duracion_minutos INTEGER NOT NULL CHECK (duracion_minutos > 0),
+  fuente           TEXT NOT NULL,
+  verificada       BOOLEAN NOT NULL DEFAULT FALSE
 );
 COMMENT ON TABLE rutas_catalogo IS 'Recorridos de referencia compartidos. No almacena recorridos GPX personales.';
 
@@ -25,7 +30,10 @@ CREATE TABLE IF NOT EXISTS corridas_pronostico (
   version_modelo      VARCHAR(80) NOT NULL,
   huella_pesos_sha256 CHAR(64) NOT NULL,
   gfs_emitido_en_utc  TIMESTAMPTZ NOT NULL,
-  generado_en_utc     TIMESTAMPTZ NOT NULL
+  generado_en_utc     TIMESTAMPTZ NOT NULL,
+  -- agregados: trazabilidad
+  fuente_emision      VARCHAR(20) NOT NULL DEFAULT 'estimada',  -- open-meteo-meta | estimada
+  motor               VARCHAR(20) NOT NULL DEFAULT 'mock-rules' -- mock-rules | torch | externo
 );
 CREATE INDEX IF NOT EXISTS idx_corrida_ciclo_generacion ON corridas_pronostico (gfs_emitido_en_utc, generado_en_utc);
 CREATE INDEX IF NOT EXISTS idx_corrida_version_pesos ON corridas_pronostico (version_modelo, huella_pesos_sha256);

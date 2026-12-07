@@ -1,0 +1,58 @@
+// Diseño de Joel (argon_model.dbml) con los ajustes implementados en el backend.
+// Cambios marcados con "AGREGADO". Pegar en dbdiagram.io para ver el diagrama.
+Project argon_mountain_planning {
+  database_type: 'PostgreSQL'
+  Note: 'ARGON ayuda a planificar una salida de montaña con condiciones meteorológicas por lugar y hora. GFS alimenta internamente el modelo. La lógica de consulta, vigencia, muestreo de grilla, avisos y comparación se ejecuta en el backend. Los recorridos personales no se guardan en la base.'
+}
+
+Table rutas_catalogo {
+  id bigint [pk, increment]
+  nombre varchar(160) [not null]
+  descripcion text
+  tipo varchar(80) [not null, default: 'Recorrido', note: 'AGREGADO · el frontend filtra por tipo (kind)']
+  duracion_minutos integer [not null, note: 'AGREGADO · duración total (durationMinutes); puede ser mayor que el último punto']
+  fuente text [not null, note: 'AGREGADO · origen del itinerario (source)']
+  verificada boolean [not null, default: false, note: 'AGREGADO · coordenadas y tiempos revisados (RN01)']
+}
+
+Table puntos_ruta_catalogo {
+  ruta_id bigint [not null]
+  orden integer [not null]
+  nombre varchar(160)
+  minutos_desde_salida integer [not null]
+  latitud decimal(9,6) [not null]
+  longitud decimal(9,6) [not null]
+  elevacion_metros decimal(8,2)
+  indexes {
+    (ruta_id, orden) [pk, name: 'pk_puntos_ruta_catalogo']
+  }
+}
+
+Table corridas_pronostico {
+  id bigint [pk, increment]
+  version_modelo varchar(80) [not null]
+  huella_pesos_sha256 char(64) [not null]
+  gfs_emitido_en_utc timestamptz [not null]
+  generado_en_utc timestamptz [not null]
+  fuente_emision varchar(20) [not null, default: 'estimada', note: 'AGREGADO · open-meteo-meta o estimada']
+  motor varchar(20) [not null, default: 'mock-rules', note: 'AGREGADO · mock-rules, torch o externo; permite marcar resultados simulados']
+  indexes {
+    (gfs_emitido_en_utc, generado_en_utc) [name: 'idx_corrida_ciclo_generacion']
+    (version_modelo, huella_pesos_sha256) [name: 'idx_corrida_version_pesos']
+  }
+  Note: 'Se eliminan automáticamente las corridas con emisión GFS de más de 48 h (y sus archivos).'
+}
+
+Table pronosticos_horarios {
+  corrida_id bigint [not null]
+  hora_valida_utc timestamptz [not null]
+  estado varchar(20) [not null, note: 'completo | parcial']
+  archivo_resultado text [not null, note: 'El archivo guarda la grilla ARGON 70×35 y TAMBIÉN la grilla GFS 17×13 de entrada (para el Laboratorio)']
+  indexes {
+    (corrida_id, hora_valida_utc) [pk, name: 'pk_pronosticos_horarios']
+    (hora_valida_utc, estado) [name: 'idx_pronostico_hora_estado']
+  }
+}
+
+Ref: puntos_ruta_catalogo.ruta_id > rutas_catalogo.id [delete: cascade]
+Ref: pronosticos_horarios.corrida_id > corridas_pronostico.id [delete: cascade]

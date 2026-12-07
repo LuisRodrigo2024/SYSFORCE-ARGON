@@ -10,7 +10,7 @@ from datetime import datetime
 from pathlib import Path
 
 from sqlalchemy import (
-    BigInteger, CheckConstraint, Column, DateTime, ForeignKey, Index, Integer,
+    BigInteger, Boolean, CheckConstraint, Column, DateTime, ForeignKey, Index, Integer,
     Numeric, PrimaryKeyConstraint, String, Text, create_engine, event,
 )
 from sqlalchemy.orm import DeclarativeBase, relationship, sessionmaker
@@ -31,8 +31,14 @@ class RutaCatalogo(Base):
     id = Column(BigId, primary_key=True, autoincrement=True)
     nombre = Column(String(160), nullable=False)
     descripcion = Column(Text)
+    # Agregados a la propuesta de Joel: el frontend los necesita (kind, durationMinutes, source).
+    tipo = Column(String(80), nullable=False, default="Recorrido")
+    duracion_minutos = Column(Integer, nullable=False)
+    fuente = Column(Text, nullable=False)
+    verificada = Column(Boolean, nullable=False, default=False)   # coordenadas y tiempos revisados
     puntos = relationship("PuntoRutaCatalogo", back_populates="ruta",
                           cascade="all, delete-orphan", order_by="PuntoRutaCatalogo.orden")
+    __table_args__ = (CheckConstraint("duracion_minutos > 0", name="ck_duracion_positiva"),)
 
 
 class PuntoRutaCatalogo(Base):
@@ -63,6 +69,9 @@ class CorridaPronostico(Base):
     huella_pesos_sha256 = Column(String(64), nullable=False)
     gfs_emitido_en_utc = Column(DateTime(timezone=True), nullable=False)
     generado_en_utc = Column(DateTime(timezone=True), nullable=False)
+    # Agregados: trazabilidad de la emisión y de si la corrida es simulada.
+    fuente_emision = Column(String(20), nullable=False, default="estimada")   # open-meteo-meta | estimada
+    motor = Column(String(20), nullable=False, default="mock-rules")          # mock-rules | torch | externo
     horas = relationship("PronosticoHorario", back_populates="corrida", cascade="all, delete-orphan")
     __table_args__ = (
         Index("idx_corrida_ciclo_generacion", "gfs_emitido_en_utc", "generado_en_utc"),

@@ -12,7 +12,7 @@ from datetime import datetime, timedelta, timezone
 
 import numpy as np
 
-from .catalog_seed import FUENTE, PRESENTACION
+from .catalog_seed import ILUSTRACION
 from .config import settings
 from .db import RutaCatalogo, SessionLocal, as_utc
 from .engines import get_engine
@@ -69,14 +69,16 @@ def _stage(ruta_id: int, p) -> dict:
 def _itinerary(r: RutaCatalogo) -> dict:
     stages = [_stage(r.id, p) for p in r.puntos]
     outside = any(s["cell"] is None for s in stages)
-    pres = PRESENTACION.get(r.nombre, {"kind": "Recorrido", "illustration": "ridge"})
+    official = load_geometry().is_official
     return {
         "id": str(r.id), "name": r.nombre, "description": r.descripcion or "",
-        "durationMinutes": max(s["elapsedMinutes"] for s in stages),
-        "kind": pres["kind"],
-        "coverage": "outside" if outside else ("verified" if load_geometry().is_official else "pending"),
-        "source": FUENTE, "isDemo": False, "stages": stages,
-        "illustration": pres["illustration"],
+        "durationMinutes": int(r.duracion_minutos),
+        "kind": r.tipo,
+        # verified solo si el dominio es oficial Y la ruta fue revisada; si no, pending.
+        "coverage": "outside" if outside else ("verified" if official and r.verificada else "pending"),
+        "source": r.fuente, "isDemo": False, "stages": stages,
+        "illustration": ILUSTRACION.get(r.tipo, "ridge"),
+        "routeVerified": bool(r.verificada),
     }
 
 

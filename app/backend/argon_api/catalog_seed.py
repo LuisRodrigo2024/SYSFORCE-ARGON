@@ -10,18 +10,14 @@ from sqlalchemy.orm import Session
 
 from .db import PuntoRutaCatalogo, RutaCatalogo
 
-# Datos de presentación que el frontend usa y que el DBML no guarda.
-PRESENTACION = {
-    "Laguna 69": {"kind": "Caminata de altura", "illustration": "ridge"},
-    "Laguna Churup": {"kind": "Caminata de altura", "illustration": "ridge"},
-    "Glaciar Pastoruri": {"kind": "Recorrido de naturaleza", "illustration": "valley"},
-}
+# Variante visual del frontend según el tipo (presentación, no dato de dominio).
+ILUSTRACION = {"Caminata de altura": "ridge", "Recorrido de naturaleza": "valley"}
 FUENTE = ("Itinerario de referencia ARGON con coordenadas y tiempos aproximados; "
           "verificar antes de usarlo en una operación real.")
 
 RUTAS = [
     {
-        "nombre": "Laguna 69",
+        "nombre": "Laguna 69", "tipo": "Caminata de altura", "duracion": 330,
         "descripcion": "Caminata desde Cebollapampa, en el Parque Nacional Huascarán, "
                        "hasta la Laguna 69 al pie del Chacraraju y retorno.",
         "puntos": [
@@ -33,7 +29,7 @@ RUTAS = [
         ],
     },
     {
-        "nombre": "Laguna Churup",
+        "nombre": "Laguna Churup", "tipo": "Caminata de altura", "duracion": 270,
         "descripcion": "Caminata corta desde Pitec, sobre Huaraz, hasta la Laguna Churup "
                        "y retorno.",
         "puntos": [
@@ -44,7 +40,7 @@ RUTAS = [
         ],
     },
     {
-        "nombre": "Glaciar Pastoruri",
+        "nombre": "Glaciar Pastoruri", "tipo": "Recorrido de naturaleza", "duracion": 450,
         "descripcion": "Recorrido de día completo desde Huaraz por Pachacoto y el bosque "
                        "de Puya Raimondi hasta el glaciar Pastoruri y retorno.",
         "puntos": [
@@ -62,7 +58,8 @@ def seed_catalog(session: Session) -> None:
     if session.query(RutaCatalogo).count():
         return
     for ruta in RUTAS:
-        r = RutaCatalogo(nombre=ruta["nombre"], descripcion=ruta["descripcion"])
+        r = RutaCatalogo(nombre=ruta["nombre"], descripcion=ruta["descripcion"], tipo=ruta["tipo"],
+                         duracion_minutos=ruta["duracion"], fuente=FUENTE, verificada=False)
         for orden, (nombre, minutos, lat, lon, elev) in enumerate(ruta["puntos"], start=1):
             r.puntos.append(PuntoRutaCatalogo(
                 orden=orden, nombre=nombre, minutos_desde_salida=minutos,

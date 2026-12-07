@@ -12,6 +12,7 @@ import sys
 import threading
 import urllib.request
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 import numpy as np
 
@@ -64,7 +65,8 @@ def windows_by_timestamp(X: np.ndarray, times: np.ndarray):
 
 
 def registrar_corrida_y_resultados(*, engine: Engine, gfs_issued: datetime, generated: datetime,
-                                   valid_times: list[datetime], Y: np.ndarray, gfs_now: np.ndarray) -> int:
+                                   valid_times: list[datetime], Y: np.ndarray, gfs_now: np.ndarray,
+                                   issued_source: str = "estimada") -> int:
     """Guarda archivos, verifica que se lean y registra todo en una sola transacción."""
     if not engine.version or len(engine.weights_sha256) != 64:
         raise ArgonError("MODEL_VERSION_MISMATCH", "Versión del modelo o huella SHA-256 inválida.")
@@ -83,7 +85,8 @@ def registrar_corrida_y_resultados(*, engine: Engine, gfs_issued: datetime, gene
         with SessionLocal.begin() as s:                                # transacción
             corrida = CorridaPronostico(version_modelo=engine.version,
                                         huella_pesos_sha256=engine.weights_sha256,
-                                        gfs_emitido_en_utc=gfs_issued, generado_en_utc=generated)
+                                        gfs_emitido_en_utc=gfs_issued, generado_en_utc=generated,
+                                        fuente_emision=issued_source[:20], motor=engine.name[:20])
             s.add(corrida)
             s.flush()
             s.add_all([PronosticoHorario(corrida_id=corrida.id, hora_valida_utc=vt, estado=e,
@@ -112,7 +115,8 @@ def run_forecast(fetch=fetch_gfs, now: datetime | None = None) -> dict:
         generated = now or datetime.now(timezone.utc)
         corrida_id = registrar_corrida_y_resultados(
             engine=engine, gfs_issued=gfs_issued, generated=generated,
-            valid_times=valid_times, Y=Y, gfs_now=Xw[:, -1])
+            valid_times=valid_times, Y=Y, gfs_now=Xw[:, -1], issued_source=issued_source)
+        purge_old_runs()
         summary = {"status": "publicado", "corridaId": corrida_id, "horas": len(valid_times),
                    "desde": valid_times[0].isoformat(), "hasta": valid_times[-1].isoformat(),
                    "gfsEmitidoEnUtc": gfs_issued.isoformat(), "fuenteEmision": issued_source,
@@ -121,6 +125,22 @@ def run_forecast(fetch=fetch_gfs, now: datetime | None = None) -> dict:
         return summary
     finally:
         _lock.release()
+
+
+def purge_old_runs(keep_hours: float = 48) -> int:
+    """Borra corridas cuya emisión GFS tiene más de `keep_hours` (ya no son vigentes) y sus archivos."""
+    cutoff = datetime.now(timezone.utc) - timedelta(hours=keep_hours)
+    removed = 0
+    with SessionLocal.begin() as s:
+        for c in s.query(CorridaPronostico).filter(CorridaPronostico.gfs_emitido_en_utc < cutoff).all():
+            folders = {Path(h.archivo_resultado).parent for h in c.horas}
+            s.delete(c)
+            for f in folders:
+                shutil.rmtree(f, ignore_errors=True)
+            removed += 1
+    if removed:
+        log.info("Corridas antiguas eliminadas: %d", removed)
+    return removed
 
 
 def latest_generated() -> datetime | None:

@@ -11,6 +11,7 @@ entrega). MockEngine es solo para desarrollo y se marca como demo.
 from __future__ import annotations
 
 import hashlib
+from pathlib import Path
 from typing import Protocol
 
 import numpy as np
@@ -155,11 +156,65 @@ def starter_net_class(GRID, DEM):
     return Net
 
 
+# ---------------------------------------------------------------------------
+# Motor externo: el código de predicción del propio Brian (models/argon_model.py)
+# ---------------------------------------------------------------------------
+class ExternalEngine:
+    """Carga models/argon_model.py si existe. Contrato que debe cumplir ese archivo:
+
+        VERSION = "argon-cnn-v2"                       # nombre inmutable
+        def cargar(static: dict, carpeta: Path) -> Any # lee pesos/estadísticas de `carpeta`
+        def predecir(estado, Xw, times) -> np.ndarray  # (N,3,17,13,4) -> (N,70,35,4), mismas unidades
+
+    Así el backend ejecuta EXACTAMENTE el preprocesamiento del notebook (variables derivadas,
+    normalización, climatología…) sin copiarlo a mano.
+    """
+    name = "externo"
+    is_demo = False
+
+    def __init__(self, module_path: Path, geo: Geometry | None = None):
+        import importlib.util
+        self.geo = geo or load_geometry()
+        if not self.geo.is_official:
+            raise RuntimeError("El modelo real necesita data/static.npz (coordenadas y DEM oficiales).")
+        spec = importlib.util.spec_from_file_location("argon_model_equipo", module_path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        folder = module_path.parent
+        static = {"dem": self.geo.dem, "gfs_lats": self.geo.gfs_lats, "gfs_lons": self.geo.gfs_lons,
+                  "wrf_lats": self.geo.wrf_lats, "wrf_lons": self.geo.wrf_lons}
+        self._mod, self._state = mod, mod.cargar(static, folder)
+        digest = hashlib.sha256(module_path.read_bytes())
+        for f in sorted(folder.glob("*")):
+            if f.suffix in {".pt", ".pth", ".npz", ".ckpt", ".bin"}:
+                digest.update(f.read_bytes())
+        self.weights_sha256 = digest.hexdigest()
+        self.version = settings.model_version or getattr(mod, "VERSION", f"argon-{self.weights_sha256[:12]}")
+
+    def predict(self, Xw, times):
+        Y = np.asarray(self._mod.predecir(self._state, Xw, np.asarray(times)), dtype=np.float32)
+        if Y.shape != (len(Xw), 70, 35, 4):
+            raise RuntimeError(f"predecir() debe devolver (N,70,35,4); devolvió {Y.shape}")
+        return Y
+
+
 _ENGINE: Engine | None = None
+
+
+def build_engine(kind: str | None = None) -> Engine:
+    kind = kind or settings.engine
+    if kind == "mock":
+        return MockEngine()
+    external = settings.model_weights.parent / "argon_model.py"
+    if kind in ("torch", "externo") and external.exists():
+        return ExternalEngine(external)
+    if kind == "torch":
+        return TorchEngine()
+    raise ValueError(f"ARGON_ENGINE desconocido: {kind}")
 
 
 def get_engine() -> Engine:
     global _ENGINE
     if _ENGINE is None:
-        _ENGINE = TorchEngine() if settings.engine == "torch" else MockEngine()
+        _ENGINE = build_engine()
     return _ENGINE
