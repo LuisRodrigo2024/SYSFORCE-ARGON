@@ -1,11 +1,20 @@
+import { LayoutGroup, motion, useReducedMotion } from 'motion/react';
 import { useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { ArrowUpRight, Menu, Mountain, X } from 'lucide-react';
+import { ArrowUpRight, ClipboardList, Menu, Mountain, Scale, X } from 'lucide-react';
 import { mainNavigation, screenInfo } from '../../config/navigation';
+import { ArgonMark } from '../ui/ArgonMark';
+
+const navigation = [
+  ...mainNavigation,
+  { path: '/comparar', label: 'Evaluación', icon: Scale },
+  { path: '/ficha', label: 'Ficha de salida', icon: ClipboardList },
+];
 
 export function AppLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
+  const reducedMotion = useReducedMotion();
   return (
     <div className="app-shell">
       <a className="skip-link" href="#main-content">
@@ -19,13 +28,14 @@ export function AppLayout() {
           onClick={() => setMenuOpen(false)}
         >
           <span className="brand-mark">
-            <Mountain size={25} strokeWidth={1.6} />
+            <ArgonMark />
           </span>
           <span>
-            ARGON<small>INTELIGENCIA METEOROLÓGICA</small>
+            ARGON<small>Planea con perspectiva</small>
           </span>
         </Link>
         <button
+          type="button"
           className="mobile-menu"
           aria-label={menuOpen ? 'Cerrar navegación' : 'Abrir navegación'}
           aria-expanded={menuOpen}
@@ -39,29 +49,32 @@ export function AppLayout() {
           aria-label="Navegación principal"
           className={menuOpen ? 'nav-open' : ''}
         >
-          <p className="nav-caption">ESPACIO DE TRABAJO</p>
-          {mainNavigation.map(({ path, label, icon: Icon }) => (
-            <NavLink
-              key={path}
-              to={path}
-              end={path === '/'}
-              onClick={() => setMenuOpen(false)}
-              className={({ isActive }) => (isActive ? 'nav-item active' : 'nav-item')}
-            >
-              <Icon size={19} strokeWidth={1.6} aria-hidden="true" />
-              {label}
-              <span className="nav-indicator" />
-            </NavLink>
-          ))}
-          <div className="nav-secondary">
-            <p className="nav-caption">EVALUACIÓN Y SALIDA</p>
-            <NavLink to="/comparar" className="nav-item" onClick={() => setMenuOpen(false)}>
-              Evaluación y comparador <span className="nav-pill">S04</span>
-            </NavLink>
-            <NavLink to="/ficha" className="nav-item" onClick={() => setMenuOpen(false)}>
-              Ficha de salida <span className="nav-pill">S05</span>
-            </NavLink>
-          </div>
+          <LayoutGroup id="argon-navigation">
+            {navigation.map(({ path, label, icon: Icon }) => (
+              <NavLink
+                key={path}
+                to={path}
+                end
+                onClick={() => setMenuOpen(false)}
+                className={({ isActive }) => (isActive ? 'nav-item active' : 'nav-item')}
+              >
+                {({ isActive }) => (
+                  <>
+                    {isActive && (
+                      <motion.span
+                        className="nav-selection"
+                        layoutId={reducedMotion ? undefined : 'current'}
+                        transition={{ type: 'spring', stiffness: 460, damping: 37 }}
+                        aria-hidden="true"
+                      />
+                    )}
+                    <Icon size={19} strokeWidth={1.6} aria-hidden="true" />
+                    <span className="nav-label">{label}</span>
+                  </>
+                )}
+              </NavLink>
+            ))}
+          </LayoutGroup>
         </nav>
         <div className="sidebar-bottom">
           <div className="region-mark">
@@ -71,12 +84,12 @@ export function AppLayout() {
             </span>
           </div>
           <p>
-            El territorio como punto de partida.
+            Cada recorrido es distinto.
             <br />
-            La información como guía.
+            Cada hora también.
           </p>
           <div className="project-credit">
-            SYSFORCE <span>×</span> HACKATHON IA PUCP
+            SYSFORCE <span>/</span> ARGON 2026
           </div>
         </div>
       </aside>
@@ -94,12 +107,23 @@ export function AppLayout() {
             Modo demostración — Datos simulados
           </span>
         </header>
-        <main id="main-content" tabIndex={-1}>
-          <Outlet />
+        <main
+          id="main-content"
+          tabIndex={-1}
+          data-view={location.pathname === '/' ? 'home' : 'workspace'}
+        >
+          <motion.div
+            key={location.pathname}
+            initial={reducedMotion ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.26, ease: 'easeOut' }}
+          >
+            <Outlet />
+          </motion.div>
         </main>
         <footer className="footer">
           <span>
-            ARGON <span className="footer-divider">/</span> Inteligencia para cada etapa.
+            ARGON <span className="footer-divider">/</span> Perspectiva para cada etapa.
           </span>
           <Link to="/laboratorio">
             Acerca del modelo <ArrowUpRight size={13} aria-hidden="true" />

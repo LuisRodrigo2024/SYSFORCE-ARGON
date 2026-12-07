@@ -1,8 +1,29 @@
+import { motion, useReducedMotion } from 'motion/react';
 import { cloneElement, isValidElement, type ReactNode } from 'react';
 import { AlertCircle, Info } from 'lucide-react';
 import { Badge } from './primitives';
 import type { ForecastMetadata } from '../../types/domain';
 import { formatLimaDate } from '../../lib/format';
+
+export function ReadingTransition({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  const reducedMotion = useReducedMotion();
+  return (
+    <motion.div
+      className={className}
+      initial={reducedMotion ? false : { opacity: 0.55, y: 7 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.24, ease: 'easeOut' }}
+    >
+      {children}
+    </motion.div>
+  );
+}
 
 export function PageHeading({
   id,
@@ -18,7 +39,9 @@ export function PageHeading({
   return (
     <header className="op-heading">
       <div>
-        <p className="eyebrow">{id} / ESPACIO DE TRABAJO</p>
+        <p className="eyebrow">
+          <span className="screen-index">{id}</span> Tu espacio de planificación
+        </p>
         <h1>{title}</h1>
         <p>{description}</p>
       </div>

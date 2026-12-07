@@ -67,21 +67,21 @@
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  border: 1px solid #cbdedb;
+  border: 1px solid #dadada;
   background: #edf5f2;
   border-radius: 7px;
   padding: 13px 16px;
   margin: 16px 0;
-  color: #325a55;
+  color: #515151;
   font-size: 12px;
 }
 .op-notice > svg {
   margin-top: 2px;
 }
 .notice-warning {
-  border-color: #e5d6b4;
-  background: #faf5e9;
-  color: #795b25;
+  border-color: #d7d7d7;
+  background: #f5f5f5;
+  color: #5d5d5d;
 }
 .muted {
   color: var(--text-muted);
@@ -92,7 +92,7 @@
   display: flex;
   gap: 25px;
   align-items: center;
-  color: #637d83;
+  color: #787878;
   font-size: 11px;
   padding: 7px 0 12px;
 }
@@ -115,7 +115,7 @@
 }
 .planner-summary-jump {
   display: none;
-  color: #087f75;
+  color: #656565;
   font-weight: 600;
   align-items: center;
   min-height: 44px;
@@ -158,7 +158,7 @@
 }
 .alternative-top .button {
   border: 0;
-  color: #657a80;
+  color: #767676;
   font-size: 10px;
   padding: 7px;
 }
@@ -168,9 +168,9 @@
   justify-content: center;
   width: 27px;
   height: 27px;
-  border: 1px solid #c2d8d2;
+  border: 1px solid #d3d3d3;
   border-radius: 5px;
-  color: #226d61;
+  color: #5c5c5c;
   background: #edf5f1;
   font-size: 12px;
   font-weight: 600;
@@ -191,15 +191,15 @@
 .field label {
   font-size: 11px;
   font-weight: 500;
-  color: #344f5b;
+  color: #4a4a4a;
 }
 .field input,
 .field select,
 .field textarea {
-  border: 1px solid #c9d8dc;
+  border: 1px solid #d5d5d5;
   border-radius: 5px;
   background: #fff;
-  color: #193c4c;
+  color: #363636;
   min-height: 44px;
   width: 100%;
   max-width: 100%;
@@ -212,28 +212,28 @@
 }
 .field input::placeholder,
 .field textarea::placeholder {
-  color: #6a7d85;
+  color: #7a7a7a;
   opacity: 1;
 }
 .field input:focus,
 .field select:focus,
 .field textarea:focus {
-  outline: 2px solid #087f75;
+  outline: 2px solid #656565;
   outline-offset: 2px;
 }
 .field small {
-  color: #657b84;
+  color: #777777;
   font-size: 10px;
   line-height: 1.6;
 }
 .field-invalid input,
 .field [aria-invalid='true'] {
-  border-color: #a74e36;
+  border-color: #5f5f5f;
   background: #fffaf7;
 }
 .field-error,
 .validation-errors {
-  color: #954027;
+  color: #505050;
   font-size: 11px;
 }
 .validation-errors {
@@ -255,7 +255,7 @@
   flex-wrap: wrap;
   gap: 5px 14px;
   font-size: 10px;
-  color: #5f747c;
+  color: #707070;
   margin: 1px 0 15px;
 }
 .alternative-info span {
@@ -297,7 +297,7 @@
 }
 .planning-summary li span:not(.alternative-letter) {
   font-size: 10px;
-  color: #5d747b;
+  color: #707070;
   display: block;
   margin-top: 5px;
 }
@@ -338,7 +338,7 @@
   border-bottom: 1px solid var(--border);
   margin-bottom: 22px;
   font-size: 10px;
-  color: #5b727d;
+  color: #6e6e6e;
 }
 .comparison-cards {
   display: grid;
@@ -351,7 +351,7 @@
   text-align: left;
   color: var(--color-ink);
   padding: 20px;
-  border: 1px solid #d5e0e1;
+  border: 1px solid #dedede;
   border-radius: 10px;
   transition:
     border-color 0.15s,
@@ -359,11 +359,11 @@
   min-width: 0;
 }
 .comparison-card:hover {
-  border-color: #6b9d93;
+  border-color: #929292;
 }
 .comparison-card.selected {
-  border-color: #087f75;
-  box-shadow: 0 0 0 1px #087f75;
+  border-color: #656565;
+  box-shadow: 0 0 0 1px #656565;
 }
 .comparison-card-title {
   display: flex;
@@ -376,7 +376,7 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  color: #365d63;
+  color: #555555;
   font-size: 11px;
 }
 .comparison-card h2 {
@@ -396,7 +396,7 @@
 }
 .weather-metrics dt {
   font-size: 9px;
-  color: #526773;
+  color: #636363;
   line-height: 1.5;
   min-height: 28px;
 }
@@ -409,13 +409,13 @@
 }
 .coverage-count {
   font-size: 11px;
-  color: #5c747c;
+  color: #6f6f6f;
   border-bottom: 1px solid var(--border);
   padding-bottom: 13px;
 }
 .comparison-card .comparison-status {
   font-size: 12px;
-  color: #244e53;
+  color: #454545;
   margin: 13px 0 9px;
 }
 .comparison-status small {
@@ -429,11 +429,11 @@
   border-radius: 4px;
   padding: 7px 9px;
   background: #f0f3f3;
-  color: #5a6f76;
+  color: #6b6b6b;
 }
 .comparison-card .status-attention {
-  color: #805d24;
-  background: #f8f1e1;
+  color: #606060;
+  background: #f1f1f1;
 }
 .criteria-grid {
   display: grid;
@@ -447,7 +447,7 @@
   padding-left: 17px;
   margin: 0;
   font-size: 12px;
-  color: #59707a;
+  color: #6c6c6c;
 }
 .reason-list li + li {
   margin-top: 5px;
@@ -467,7 +467,7 @@
   text-align: left;
   padding: 0 0 10px;
   font-size: 11px;
-  color: #617982;
+  color: #757575;
 }
 .weather-table th {
   text-align: left;
@@ -475,12 +475,12 @@
 }
 .weather-table thead {
   background: #f0f5f4;
-  color: #4e6972;
+  color: #646464;
 }
 .weather-table td,
 .weather-table th {
   padding: 13px 11px;
-  border-bottom: 1px solid #e1eaea;
+  border-bottom: 1px solid #e8e8e8;
   vertical-align: top;
 }
 .weather-table th:first-child {
@@ -492,20 +492,20 @@
 .weather-table th small,
 .weather-table td small {
   display: block;
-  color: #526773;
+  color: #636363;
   font-size: 11px;
   line-height: 1.7;
   margin-top: 5px;
 }
 .missing-row {
-  background: #faf7ef;
+  background: #f7f7f7;
 }
 .status-text {
   font-size: 11px;
-  color: #41646c;
+  color: #5d5d5d;
 }
 .status-attention {
-  color: #8b6226;
+  color: #666666;
 }
 .sampling-note {
   margin-top: 13px;
@@ -534,7 +534,7 @@
   height: auto;
 }
 .chart-series figcaption {
-  color: #365d63;
+  color: #555555;
   font-size: 11px;
   display: flex;
   gap: 7px;
@@ -546,13 +546,13 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #087f75;
+  background: #656565;
   flex-shrink: 0;
 }
 .chart-axis {
-  fill: #5c747e;
+  fill: #707070;
   font:
-    11px Inter,
+    11px Manrope,
     sans-serif;
 }
 .chart-tooltip {
@@ -560,7 +560,7 @@
   padding: 8px 12px;
   margin: 3px 0 10px;
   background: #eff5f3;
-  color: #325b58;
+  color: #525252;
   font-size: 11px;
   border-radius: 5px;
 }
@@ -580,7 +580,7 @@
   margin: 25px 0;
 }
 .empty-workspace > svg {
-  color: #66958d;
+  color: #8a8a8a;
   margin-bottom: 20px;
 }
 .empty-workspace h2 {
@@ -618,7 +618,7 @@
   font-weight: 600;
 }
 .grid-comparison-stamp h2 span {
-  color: #6b7c84;
+  color: #797979;
   font-size: 13px;
   font-weight: 400;
 }
@@ -647,13 +647,13 @@
 }
 .grid-panel-heading > span {
   font-size: 12px;
-  color: #55727b;
+  color: #6c6c6c;
 }
 .grid-panel canvas {
   width: 100%;
   height: auto;
   display: block;
-  border: 1px solid #c4d4d3;
+  border: 1px solid #d1d1d1;
   border-radius: 3px;
   touch-action: pan-y;
   cursor: crosshair;
@@ -695,12 +695,12 @@
 .grid-legend > strong {
   font-size: 12px;
   font-weight: 500;
-  color: #344f5b;
+  color: #4a4a4a;
 }
 .grid-availability {
   margin-top: 12px;
   font-size: 12px;
-  color: #365d63;
+  color: #555555;
 }
 .color-legend-bar {
   width: min(280px, 40%);
@@ -733,19 +733,19 @@
 }
 .model-facts > span {
   font-size: 10px;
-  color: #5b757c;
+  color: #707070;
   display: flex;
   align-items: flex-start;
   flex-direction: column;
   gap: 5px;
 }
 .model-facts svg {
-  color: #4b8177;
+  color: #757575;
 }
 .model-facts strong {
   font-family: var(--font-heading);
   font-size: 17px;
-  color: #234b54;
+  color: #434343;
   font-weight: 600;
   margin-top: 4px;
 }
@@ -769,12 +769,12 @@
   border-radius: 8px;
 }
 .catalog-option.selected {
-  border-color: #087f75;
-  box-shadow: inset 3px 0 #087f75;
+  border-color: #656565;
+  box-shadow: inset 3px 0 #656565;
 }
 .catalog-option > span {
   font-size: 9px;
-  color: #62777d;
+  color: #737373;
 }
 .catalog-option > strong {
   display: block;
@@ -785,7 +785,7 @@
 }
 .catalog-option p {
   font-size: 11px;
-  color: #5d727c;
+  color: #6e6e6e;
   line-height: 1.8;
 }
 .catalog-option > div {
@@ -794,13 +794,13 @@
   gap: 6px;
   font-size: 11px;
   margin-top: 14px;
-  color: #4e6972;
+  color: #646464;
 }
 .catalog-option > small {
   font-size: 10px;
   display: block;
   margin-top: 9px;
-  color: #78663e;
+  color: #676767;
 }
 .search-input {
   position: relative;
@@ -809,7 +809,7 @@
   position: absolute;
   top: 13px;
   left: 11px;
-  color: #657e83;
+  color: #797979;
 }
 .search-input input {
   padding-left: 35px;
@@ -855,7 +855,7 @@
   gap: 5px;
   font-size: 11px;
   margin: 13px 0 15px;
-  color: #516d75;
+  color: #686868;
 }
 .itinerary-detail-hero .button {
   font-size: 11px;
@@ -867,7 +867,7 @@
   padding: 0;
 }
 .stage-timeline li {
-  border-bottom: 1px solid #e0e9e8;
+  border-bottom: 1px solid #e7e7e7;
 }
 .stage-timeline button {
   width: 100%;
@@ -878,7 +878,7 @@
   align-items: center;
   text-align: left;
   background: #fff;
-  color: #345a63;
+  color: #535353;
 }
 .stage-timeline button[aria-pressed='true'] {
   background: #eef5f2;
@@ -889,7 +889,7 @@
   justify-content: center;
   width: 25px;
   height: 25px;
-  border: 1px solid #bbd0c9;
+  border: 1px solid #cbcbcb;
   border-radius: 50%;
   font-size: 10px;
   flex-shrink: 0;
@@ -902,7 +902,7 @@
   display: block;
   font-size: 10px;
   margin-top: 4px;
-  color: #657d84;
+  color: #787878;
 }
 .stage-timeline button > svg {
   margin-left: auto;
@@ -928,7 +928,7 @@
 }
 .local-weather-result > p {
   font-size: 11px;
-  color: #536f79;
+  color: #6a6a6a;
   margin-top: 8px;
 }
 .local-weather-result .data-provenance {
@@ -942,12 +942,12 @@
   width: 100%;
   min-height: 150px;
   resize: vertical;
-  border: 1px solid #cbd9db;
+  border: 1px solid #d6d6d6;
   border-radius: 5px;
   padding: 13px;
   font-size: 12px;
   line-height: 1.8;
-  color: #435d67;
+  color: #585858;
 }
 .sheet-copy-panel p {
   margin-top: 12px;
@@ -955,7 +955,7 @@
 .operator-notes {
   white-space: pre-wrap;
   font-size: 13px;
-  color: #4c6971;
+  color: #636363;
 }
 .departure-sheet .weather-metrics {
   max-width: 650px;
@@ -965,7 +965,7 @@
   bottom: 33px;
   left: 20px;
   right: 15px;
-  color: #ecf5ef;
+  color: #f3f3f3;
   font-size: 8px;
   letter-spacing: 1.4px;
 }
@@ -982,7 +982,7 @@
   font-size: 11px;
 }
 .breadcrumb > span[aria-current] {
-  color: #49626e;
+  color: #5e5e5e;
   margin-left: 0;
 }
 @media (max-width: 1190px) {
@@ -1161,7 +1161,7 @@
   }
   body {
     background: white;
-    color: #102c3c;
+    color: #272727;
   }
 }
 @media (max-width: 1190px) {
@@ -1292,7 +1292,7 @@
   .mobile-stage-list article {
     padding: 15px;
     background: #f6f9f8;
-    border: 1px solid #e0e9e5;
+    border: 1px solid #e7e7e7;
     border-radius: 6px;
   }
   .mobile-stage-list h3 {

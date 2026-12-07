@@ -9,6 +9,7 @@ import {
   Notice,
   PageHeading,
   Panel,
+  ReadingTransition,
   Value,
 } from '../components/ui/Operational';
 import { Feedback } from '../components/feedback/Feedback';
@@ -25,7 +26,7 @@ export function Evaluation() {
   const [chartMode, setChartMode] = useState('all');
   if (!evaluation)
     return (
-      <div className="page operational-page">
+      <div className="page operational-page evaluation-page">
         <PageHeading
           id="S04"
           title="Evaluación y comparador"
@@ -48,7 +49,7 @@ export function Evaluation() {
   const selectedIndex = response.alternatives.indexOf(selected);
   const sampled = localParts(selected.stages[0].metadata.validAt);
   return (
-    <div className="page operational-page">
+    <div className="page operational-page evaluation-page">
       <PageHeading
         id="S04"
         title="Evaluación y comparador"
@@ -86,131 +87,140 @@ export function Evaluation() {
           campos.
         </Notice>
       )}
-      <div className="comparison-cards">
-        {response.alternatives.map((a, index) => (
-          <button
-            type="button"
-            className={`comparison-card ${selected.id === a.id ? 'selected' : ''}`}
-            key={a.id}
-            aria-pressed={selected.id === a.id}
-            aria-label={`Seleccionar alternativa ${index + 1}`}
-            aria-describedby={`${a.id}-route ${a.id}-metrics ${a.id}-status`}
-            onClick={() => setSelectedId(a.id)}
-          >
-            <div className="comparison-card-title">
-              <span className="comparison-choice">
-                <span className="alternative-letter">{String.fromCharCode(65 + index)}</span>
-                {selected.id === a.id ? (
-                  <>
-                    <Check size={14} aria-hidden="true" />
-                    Detalle abierto
-                  </>
-                ) : (
-                  'Ver etapas'
+      <section className="comparison-overview" aria-labelledby="comparison-overview-title">
+        <div className="reading-section-heading">
+          <h2 id="comparison-overview-title">Alternativas comparadas</h2>
+          <p>Elige una alternativa para revisar sus etapas y restricciones.</p>
+        </div>
+        <div className="comparison-cards">
+          {response.alternatives.map((a, index) => (
+            <button
+              type="button"
+              className={`comparison-card ${selected.id === a.id ? 'selected' : ''}`}
+              key={a.id}
+              aria-pressed={selected.id === a.id}
+              aria-label={`Seleccionar alternativa ${index + 1}`}
+              aria-describedby={`${a.id}-route ${a.id}-metrics ${a.id}-status`}
+              onClick={() => setSelectedId(a.id)}
+            >
+              <div className="comparison-card-title">
+                <span className="comparison-choice">
+                  <span className="alternative-letter">{String.fromCharCode(65 + index)}</span>
+                  {selected.id === a.id ? (
+                    <>
+                      <Check size={14} aria-hidden="true" />
+                      Detalle abierto
+                    </>
+                  ) : (
+                    'Ver etapas'
+                  )}
+                </span>
+                <Badge tone={a.dataState === 'complete' ? 'info' : 'demo'}>
+                  {dataLabels[a.dataState]}
+                </Badge>
+              </div>
+              <h2 id={`${a.id}-route`}>{a.itineraryName}</h2>
+              <p>
+                {formatLimaDate(a.departureAt)} · {formatDuration(a.durationMinutes)}
+              </p>
+              <dl id={`${a.id}-metrics`} className="weather-metrics">
+                <div>
+                  <dt>Temperatura mín.</dt>
+                  <dd>
+                    <Value value={a.summary.minTemperatureC} unit="°C" />
+                  </dd>
+                </div>
+                <div>
+                  <dt>Viento máx. muestreado</dt>
+                  <dd>
+                    <Value value={a.summary.maxWindKmh} unit="km/h" />
+                  </dd>
+                </div>
+                <div>
+                  <dt>Humedad media</dt>
+                  <dd>
+                    <Value value={a.summary.meanHumidityPct} unit="%" />
+                  </dd>
+                </div>
+              </dl>
+              <div className="coverage-count">
+                <strong>
+                  {a.summary.evaluatedStages}/{a.summary.totalStages}
+                </strong>{' '}
+                etapas evaluadas · {a.summary.missingStages} sin información
+              </div>
+              <p id={`${a.id}-status`} className="comparison-status">
+                {preferenceLabels[a.summary.preference]}
+                {a.summary.preference !== 'not_configured' && (
+                  <small>
+                    {a.summary.meetingStages}/{a.summary.evaluatedStages} muestras disponibles
+                    cumplen.
+                  </small>
                 )}
-              </span>
-              <Badge tone={a.dataState === 'complete' ? 'info' : 'demo'}>
-                {dataLabels[a.dataState]}
-              </Badge>
-            </div>
-            <h2 id={`${a.id}-route`}>{a.itineraryName}</h2>
-            <p>
-              {formatLimaDate(a.departureAt)} · {formatDuration(a.durationMinutes)}
-            </p>
-            <dl id={`${a.id}-metrics`} className="weather-metrics">
+              </p>
+              <p
+                className={`operational-status ${a.operational.state === 'incompatible' ? 'status-attention' : ''}`}
+              >
+                {operationalLabels[a.operational.state]}
+              </p>
+            </button>
+          ))}
+        </div>
+      </section>
+      <ReadingTransition key={selected.id} className="evaluation-detail">
+        <div className="criteria-grid">
+          <Panel
+            title="Preferencias meteorológicas"
+            subtitle="Criterios del operador, no estándares oficiales."
+          >
+            <dl className="compact-dl">
               <div>
-                <dt>Temperatura mín.</dt>
+                <dt>Temperatura mínima deseada</dt>
                 <dd>
-                  <Value value={a.summary.minTemperatureC} unit="°C" />
+                  {response.request.preferences.minTemperatureC === null ? (
+                    'Sin configurar'
+                  ) : (
+                    <Value value={response.request.preferences.minTemperatureC} unit="°C" />
+                  )}
                 </dd>
               </div>
               <div>
-                <dt>Viento máx. muestreado</dt>
+                <dt>Viento máximo deseado</dt>
                 <dd>
-                  <Value value={a.summary.maxWindKmh} unit="km/h" />
-                </dd>
-              </div>
-              <div>
-                <dt>Humedad media</dt>
-                <dd>
-                  <Value value={a.summary.meanHumidityPct} unit="%" />
+                  {response.request.preferences.maxWindKmh === null ? (
+                    'Sin configurar'
+                  ) : (
+                    <Value value={response.request.preferences.maxWindKmh} unit="km/h" />
+                  )}
                 </dd>
               </div>
             </dl>
-            <div className="coverage-count">
-              <strong>
-                {a.summary.evaluatedStages}/{a.summary.totalStages}
-              </strong>{' '}
-              etapas evaluadas · {a.summary.missingStages} sin información
-            </div>
-            <p id={`${a.id}-status`} className="comparison-status">
-              {preferenceLabels[a.summary.preference]}
-              {a.summary.preference !== 'not_configured' && (
-                <small>
-                  {a.summary.meetingStages}/{a.summary.evaluatedStages} muestras disponibles
-                  cumplen.
-                </small>
-              )}
-            </p>
-            <p
-              className={`operational-status ${a.operational.state === 'incompatible' ? 'status-attention' : ''}`}
-            >
-              {operationalLabels[a.operational.state]}
-            </p>
-          </button>
-        ))}
-      </div>
-      <div className="criteria-grid">
+          </Panel>
+          <Panel
+            title={`Restricciones · Alternativa ${String.fromCharCode(65 + selectedIndex)}`}
+            subtitle={operationalLabels[selected.operational.state]}
+          >
+            <ul className="reason-list">
+              {selected.operational.reasons.map((reason) => (
+                <li key={reason}>{reason}</li>
+              ))}
+            </ul>
+          </Panel>
+        </div>
         <Panel
-          title="Preferencias meteorológicas"
-          subtitle="Criterios del operador, no estándares oficiales."
+          title={`Detalle por etapas · Alternativa ${String.fromCharCode(65 + selectedIndex)}`}
+          subtitle={`${selected.itineraryName} · Inicio ${formatLimaDate(selected.departureAt)} · Fin ${formatLimaDate(selected.finishAt)}`}
+          actions={<Badge>{selected.stages.length} etapas</Badge>}
         >
-          <dl className="compact-dl">
-            <div>
-              <dt>Temperatura mínima deseada</dt>
-              <dd>
-                {response.request.preferences.minTemperatureC === null ? (
-                  'Sin configurar'
-                ) : (
-                  <Value value={response.request.preferences.minTemperatureC} unit="°C" />
-                )}
-              </dd>
-            </div>
-            <div>
-              <dt>Viento máximo deseado</dt>
-              <dd>
-                {response.request.preferences.maxWindKmh === null ? (
-                  'Sin configurar'
-                ) : (
-                  <Value value={response.request.preferences.maxWindKmh} unit="km/h" />
-                )}
-              </dd>
-            </div>
-          </dl>
+          <StageTable stages={selected.stages} />
+          <p className="muted sampling-note">
+            Muestreo provisional: hora completa anterior, sin interpolación. Las celdas son
+            sintéticas y la cobertura geográfica no está verificada.
+          </p>
         </Panel>
-        <Panel
-          title={`Restricciones · Alternativa ${String.fromCharCode(65 + selectedIndex)}`}
-          subtitle={operationalLabels[selected.operational.state]}
-        >
-          <ul className="reason-list">
-            {selected.operational.reasons.map((reason) => (
-              <li key={reason}>{reason}</li>
-            ))}
-          </ul>
-        </Panel>
-      </div>
+      </ReadingTransition>
       <Panel
-        title={`Detalle por etapas · Alternativa ${String.fromCharCode(65 + selectedIndex)}`}
-        subtitle={`${selected.itineraryName} · Inicio ${formatLimaDate(selected.departureAt)} · Fin ${formatLimaDate(selected.finishAt)}`}
-        actions={<Badge>{selected.stages.length} etapas</Badge>}
-      >
-        <StageTable stages={selected.stages} />
-        <p className="muted sampling-note">
-          Muestreo provisional: hora completa anterior, sin interpolación. Las celdas son sintéticas
-          y la cobertura geográfica no está verificada.
-        </p>
-      </Panel>
-      <Panel
+        className="comparison-chart-panel"
         title="Evolución durante el recorrido"
         subtitle="Compara variables y horarios sin equiparar etapas geográficamente distintas."
       >

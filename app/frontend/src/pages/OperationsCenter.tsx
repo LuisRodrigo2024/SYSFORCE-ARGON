@@ -4,12 +4,14 @@ import {
   Compass,
   GitCompareArrows,
   MapPin,
-  Route,
+  Clock3,
   SlidersHorizontal,
 } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
+import { useState } from 'react';
+import { formatDuration } from '../lib/format';
 import { Link } from 'react-router-dom';
 import { ActionLink, SectionHeading } from '../components/ui/primitives';
-import { TerrainArt } from '../components/tourism/TerrainArt';
 import { ItineraryCard } from '../components/tourism/ItineraryCard';
 import { ResolutionStory } from '../components/weather/ResolutionStory';
 import { ForecastProvenance } from '../components/weather/ForecastProvenance';
@@ -18,32 +20,48 @@ import { useOperationCenter } from '../hooks/use-operation-center';
 
 export function OperationsCenter() {
   const { state, retry } = useOperationCenter();
+  const reducedMotion = useReducedMotion();
+  const reveal =
+    reducedMotion || !('IntersectionObserver' in window)
+      ? { initial: false as const }
+      : {
+          initial: { opacity: 0.78, y: 14 },
+          whileInView: { opacity: 1, y: 0 },
+          viewport: { once: false, amount: 0.12 },
+          transition: { duration: 0.42, ease: 'easeOut' as const },
+        };
+  const [routeIndex, setRouteIndex] = useState(0);
+  const routes = state.status === 'ready' ? state.itineraries : [];
+  const route = routes[routeIndex] ?? routes[0];
   return (
     <div className="page home-page">
-      <div className="page-context">
-        <span>
-          <span className="context-dot" />
-          CENTRO DE OPERACIONES
-        </span>
-        <span>
-          <MapPin size={13} aria-hidden="true" /> Cordillera Blanca, Perú
-        </span>
-      </div>
-      <section className="hero" aria-labelledby="hero-title">
-        <div className="hero-copy">
-          <p className="eyebrow">UNA MEJOR PERSPECTIVA PARA TU PRÓXIMA SALIDA</p>
+      <section className="expedition-hero" aria-labelledby="hero-title">
+        <div className="expedition-image" aria-hidden="true">
+          <img
+            src="/images/cordillera-editorial.jpg"
+            alt=""
+            fetchPriority="high"
+            width="2000"
+            height="1125"
+          />
+        </div>
+        <div className="expedition-topline">
+          <span>
+            <span className="hero-status-dot" /> Perspectiva meteorológica
+          </span>
+          <span>
+            <MapPin size={14} aria-hidden="true" /> Cordillera Blanca, Perú
+          </span>
+        </div>
+        <div className="expedition-content">
           <h1 id="hero-title">
-            Cada etapa cuenta.
+            Planifica tu salida
             <br />
-            <span>
-              Planifica con
-              <br />
-              inteligencia meteorológica.
-            </span>
+            <em>a la cordillera.</em>
           </h1>
-          <p className="hero-description">
-            Explora las condiciones previstas a lo largo de un itinerario y compara alternativas de
-            salida, con el detalle que necesita tu operación.
+          <p className="expedition-description">
+            Compara horarios de salida y consulta temperatura, humedad y viento a la hora de paso
+            por cada etapa.
           </p>
           <div className="hero-actions">
             <ActionLink to="/planificar">Planificar operación</ActionLink>
@@ -51,34 +69,58 @@ export function OperationsCenter() {
               Explorar itinerarios
             </ActionLink>
           </div>
-          <p className="hero-footnote">
-            Ubicación y hora de paso. Una perspectiva para cada etapa.
-          </p>
         </div>
-        <div className="hero-art">
-          <TerrainArt hero />
-          <div className="art-heading">
-            <span>UNA MIRADA AL TERRITORIO</span>
-            <span>01 / ARGON</span>
-          </div>
-          <div className="art-callout">
-            <Route size={18} aria-hidden="true" />
-            <div>
-              <strong>
-                El recorrido cambia.
-                <br />
-                Las condiciones también.
-              </strong>
-              <span>Evalúa por etapa y hora de paso.</span>
+        {route && (
+          <aside className="trail-console" aria-label="Vista previa del itinerario">
+            <header>
+              <span>Itinerarios de muestra</span>
+              <Compass size={19} aria-hidden="true" />
+            </header>
+            <div className="trail-switch">
+              {routes.map((item, index) => (
+                <button
+                  key={item.id}
+                  aria-pressed={item.id === route.id}
+                  aria-label={item.name}
+                  onClick={() => setRouteIndex(index)}
+                >
+                  {item.kind}
+                </button>
+              ))}
             </div>
-          </div>
-          <span className="terrain-caption">Territorio · Tiempo · Decisión</span>
-          <span className="hero-art-caption">
-            Ilustración conceptual · No es un mapa ni un pronóstico
-          </span>
-        </div>
+            <motion.div
+              key={route.id}
+              initial={reducedMotion ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.24 }}
+              className="trail-reading"
+              aria-live="polite"
+            >
+              <h2>{route.name}</h2>
+              <p>
+                <Clock3 size={15} /> {formatDuration(route.durationMinutes)} estimadas ·{' '}
+                {route.stages.length} etapas
+              </p>
+              <ol>
+                {route.stages.map((stage) => (
+                  <li key={stage.id}>
+                    <span>{stage.name}</span>
+                    <time>+{formatDuration(stage.elapsedMinutes)}</time>
+                  </li>
+                ))}
+              </ol>
+            </motion.div>
+            <Link to={`/explorar?itinerario=${route.id}`}>
+              Consultar etapas <ArrowUpRight size={17} />
+            </Link>
+          </aside>
+        )}
       </section>
-      <section className="workflow-strip" aria-label="Capacidades del producto">
+      <motion.section
+        className="workflow-strip home-reveal"
+        aria-label="Capacidades del producto"
+        {...reveal}
+      >
         {[
           {
             icon: Compass,
@@ -109,9 +151,17 @@ export function OperationsCenter() {
             <ArrowUpRight size={16} aria-hidden="true" />
           </Link>
         ))}
-      </section>
-      <section className="catalog-section" aria-labelledby="catalog-title">
-        <SectionHeading eyebrow="EL RECORRIDO EMPIEZA AQUÍ" title="Itinerarios de referencia">
+      </motion.section>
+      <motion.section
+        className="catalog-section home-reveal"
+        id="itinerarios"
+        aria-labelledby="catalog-title"
+        {...reveal}
+      >
+        <SectionHeading
+          eyebrow="Catálogo de demostración"
+          title="Recorridos de la Cordillera Blanca"
+        >
           <Link to="/explorar" className="text-link">
             Explorar catálogo <ArrowRight size={16} aria-hidden="true" />
           </Link>
@@ -136,9 +186,17 @@ export function OperationsCenter() {
           ) : (
             <Feedback kind="empty" message="No hay itinerarios disponibles en el catálogo." />
           ))}
-      </section>
-      <ResolutionStory />
+      </motion.section>
+      <motion.div className="home-reveal" {...reveal}>
+        <ResolutionStory />
+      </motion.div>
       {state.status === 'ready' && <ForecastProvenance availability={state.availability} />}
+      <p className="editorial-credit">
+        Paisaje de referencia, no asociado a los itinerarios ficticios.{' '}
+        <a href="https://unsplash.com/photos/N97jniAtnpk" target="_blank" rel="noreferrer">
+          Fotografía: Unsplash
+        </a>
+      </p>
     </div>
   );
 }

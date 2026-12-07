@@ -11,13 +11,14 @@ import {
   Panel,
   Value,
   DataProvenance,
+  ReadingTransition,
 } from '../components/ui/Operational';
 import { Badge } from '../components/ui/primitives';
 import { TerrainArt } from '../components/tourism/TerrainArt';
+import { StageRelief } from '../components/tourism/StageRelief';
 import { Feedback } from '../components/feedback/Feedback';
 import { formatDuration, formatLimaDate } from '../lib/format';
 import { localParts } from '../lib/time';
-import type { LocalWeatherRequest } from '../types/domain';
 
 export function Explorer() {
   const { data, retryCatalog, planItinerary } = usePlanning();
@@ -28,7 +29,6 @@ export function Explorer() {
   const [stageId, setStageId] = useState('');
   const [date, setDate] = useState('');
   const [time, setTime] = useState('09:00');
-  const [request, setRequest] = useState<LocalWeatherRequest | null>(null);
   const selectedId =
     params.get('itinerario') ?? (data.status === 'ready' ? data.catalog[0]?.id : '');
   const selected =
@@ -38,18 +38,15 @@ export function Explorer() {
   const selectedDate = date || (data.status === 'ready' ? data.availability.suggestedDate : '');
   const loader = useCallback(
     (signal: AbortSignal) =>
-      request && request.itineraryId === selectedId
-        ? productService.getLocalWeather(request, signal)
+      selected && currentStage && selectedDate && time
+        ? productService.getLocalWeather(
+            { itineraryId: selected.id, stageId: currentStage.id, date: selectedDate, time },
+            signal,
+          )
         : Promise.resolve(null),
-    [request, selectedId],
+    [selected, currentStage, selectedDate, time],
   );
   const weather = useQuery(loader);
-  const result = weather.state.status === 'ready' ? weather.state.value : null;
-  const queryChanged =
-    request?.itineraryId === selectedId &&
-    (request.stageId !== currentStage?.id ||
-      request.date !== selectedDate ||
-      request.time !== time);
   if (data.status === 'loading')
     return (
       <div className="page">
@@ -68,7 +65,7 @@ export function Explorer() {
       (kind === 'all' || item.kind === kind),
   );
   return (
-    <div className="page operational-page">
+    <div className="page operational-page explorer-page">
       <PageHeading
         id="S02"
         title="Explorador de itinerarios"
@@ -117,7 +114,7 @@ export function Explorer() {
                 className={`catalog-option ${item.id === selectedId ? 'selected' : ''}`}
                 aria-pressed={item.id === selectedId}
                 onClick={() => {
-                  setParams({ itinerario: item.id });
+                  setParams({ itinerario: item.id }, { replace: true });
                 }}
               >
                 <span>{item.kind}</span>
@@ -170,124 +167,98 @@ export function Explorer() {
                 </div>
               </section>
               <Panel
-                title="Etapas del recorrido"
-                subtitle="Secuencia esquemática, no una geometría geográfica. Selecciona una etapa para consultarla."
+                className="explorer-query-toolbar"
+                title="Fecha y hora de consulta"
+                subtitle="Selecciona cuándo quieres consultar las condiciones en cada punto. Hora de Perú."
               >
-                <ol className="stage-timeline">
-                  {selected.stages.map((stage, index) => (
-                    <li key={stage.id}>
-                      <button
-                        type="button"
-                        onClick={() => setStageId(stage.id)}
-                        aria-pressed={currentStage?.id === stage.id}
-                      >
-                        <span className="stage-index">{index + 1}</span>
-                        <span>
-                          <strong>{stage.name}</strong>
-                          <small>+ {formatDuration(stage.elapsedMinutes)} desde la salida</small>
-                        </span>
-                        <MapPin size={16} aria-hidden="true" />
-                      </button>
-                    </li>
-                  ))}
-                </ol>
-                <p className="muted">
-                  {selected.source} Elevación y coordenadas oficiales: no disponibles. Cobertura por
-                  verificar.
-                </p>
+                <div className="explorer-time-fields">
+                  <Field label="Fecha · Perú" htmlFor="weather-date">
+                    <input
+                      id="weather-date"
+                      type="date"
+                      min={localParts(data.availability.validFrom!).date}
+                      max={localParts(data.availability.validTo!).date}
+                      value={selectedDate}
+                      onChange={(event) => setDate(event.target.value)}
+                    />
+                  </Field>
+                  <Field label="Hora · Perú" htmlFor="weather-time">
+                    <input
+                      id="weather-time"
+                      type="time"
+                      value={time}
+                      onChange={(event) => setTime(event.target.value)}
+                    />
+                  </Field>
+                </div>
               </Panel>
-              <Panel
-                title="Meteorología localizada"
-                subtitle="Consulta una etapa a una fecha y hora específicas; usa la misma fuente sintética que el comparador."
-              >
-                <form
-                  noValidate
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    if (currentStage)
-                      setRequest({
-                        itineraryId: selected.id,
-                        stageId: currentStage.id,
-                        date: selectedDate,
-                        time,
-                      });
-                  }}
+              <div className="stage-workspace">
+                <Panel
+                  className="stage-navigation-panel"
+                  title="Etapas del recorrido"
+                  subtitle="Selecciona un punto para actualizar la vista."
                 >
-                  <div className="local-query-fields">
-                    <Field label="Etapa a consultar" htmlFor="weather-stage">
-                      <select
-                        id="weather-stage"
-                        value={currentStage?.id ?? ''}
-                        onChange={(event) => setStageId(event.target.value)}
-                      >
-                        {selected.stages.map((stage) => (
-                          <option key={stage.id} value={stage.id}>
-                            {stage.name}
-                          </option>
-                        ))}
-                      </select>
-                    </Field>
-                    <Field label="Fecha de consulta" htmlFor="weather-date">
-                      <input
-                        id="weather-date"
-                        type="date"
-                        min={localParts(data.availability.validFrom!).date}
-                        max={localParts(data.availability.validTo!).date}
-                        value={selectedDate}
-                        onChange={(event) => setDate(event.target.value)}
-                      />
-                    </Field>
-                    <Field label="Hora de consulta · Perú" htmlFor="weather-time">
-                      <input
-                        id="weather-time"
-                        type="time"
-                        value={time}
-                        onChange={(event) => setTime(event.target.value)}
-                      />
-                    </Field>
-                  </div>
-                  <button
-                    type="submit"
-                    className="button button-primary"
-                    disabled={weather.state.status === 'loading'}
-                  >
-                    Consultar condiciones
-                  </button>
-                </form>
-                {queryChanged && (
-                  <Notice warning>
-                    Los campos cambiaron. El resultado corresponde a la consulta anterior; consulta
-                    de nuevo para actualizarlos.
-                  </Notice>
-                )}
-                {weather.state.status === 'loading' && (
-                  <Feedback kind="loading" message="Consultando muestra de la etapa…" />
-                )}
-                {weather.state.status === 'error' && (
-                  <Feedback
-                    kind="error"
-                    message={weather.state.error.message}
-                    onRetry={weather.state.error.retryable ? weather.retry : undefined}
-                  />
-                )}
-                {weather.state.status === 'ready' && !weather.state.value && (
-                  <p className="muted initial-query">
-                    Selecciona una etapa y consulta para ver las condiciones. Todavía no hay una
-                    consulta puntual.
+                  <ol className="stage-timeline">
+                    {selected.stages.map((stage, index) => (
+                      <li key={stage.id}>
+                        <button
+                          type="button"
+                          onClick={() => setStageId(stage.id)}
+                          aria-pressed={currentStage?.id === stage.id}
+                        >
+                          <span className="stage-index">{index + 1}</span>
+                          <span>
+                            <strong>{stage.name}</strong>
+                            <small>+ {formatDuration(stage.elapsedMinutes)} desde la salida</small>
+                          </span>
+                          <MapPin size={16} aria-hidden="true" />
+                        </button>
+                      </li>
+                    ))}
+                  </ol>
+                  <p className="muted">
+                    {selected.source} Elevación y coordenadas oficiales: no disponibles. Cobertura
+                    por verificar.
                   </p>
-                )}
-                {weather.state.status === 'ready' && weather.state.value && (
-                  <div className="local-weather-result">
-                    <h3>{selected.stages.find((stage) => stage.id === result?.stageId)?.name}</h3>
-                    <p>
-                      Consulta: {formatLimaDate(weather.state.value.estimatedAt)} · Muestra:{' '}
-                      {formatLimaDate(weather.state.value.metadata.validAt)} · Perú
-                    </p>
-                    {weather.state.value.condition ? (
-                      <>
+                </Panel>
+                <Panel className="stage-conditions-panel" title="Detalle de la etapa">
+                  {currentStage && (
+                    <StageRelief
+                      name={currentStage.name}
+                      elapsedMinutes={currentStage.elapsedMinutes}
+                      index={selected.stages.findIndex((stage) => stage.id === currentStage.id)}
+                      total={selected.stages.length}
+                    />
+                  )}
+                  <div
+                    className="point-reading"
+                    aria-live="polite"
+                    aria-busy={weather.state.status === 'loading'}
+                  >
+                    {weather.state.status === 'loading' && (
+                      <Feedback
+                        kind="loading"
+                        message="Actualizando las condiciones de la etapa."
+                      />
+                    )}
+                    {weather.state.status === 'error' && (
+                      <Feedback
+                        kind="error"
+                        message={weather.state.error.message}
+                        onRetry={weather.state.error.retryable ? weather.retry : undefined}
+                      />
+                    )}
+                    {weather.state.status === 'ready' && weather.state.value?.condition && (
+                      <ReadingTransition className="local-weather-result">
+                        <header className="point-reading-heading">
+                          <h3>Consulta del punto</h3>
+                          <time dateTime={weather.state.value.estimatedAt}>
+                            {formatLimaDate(weather.state.value.estimatedAt)} · Perú
+                          </time>
+                        </header>
                         <dl className="weather-metrics">
                           <div>
-                            <dt>Temperatura</dt>
+                            <dt>Temperatura estimada</dt>
                             <dd>
                               <Value value={weather.state.value.condition.temperatureC} unit="°C" />
                             </dd>
@@ -305,23 +276,20 @@ export function Explorer() {
                             </dd>
                           </div>
                         </dl>
-                        <p>
-                          Viento desde{' '}
-                          {Math.round(weather.state.value.condition.windDirectionDegrees)}° · Sin
-                          información de ráfagas.
-                        </p>
-                      </>
-                    ) : (
-                      <Notice warning>{weather.state.value.reason}</Notice>
+                        <DataProvenance metadata={weather.state.value.metadata} />
+                      </ReadingTransition>
                     )}
-                    <DataProvenance metadata={weather.state.value.metadata} />
-                    <p className="muted">
-                      Hora completa anterior, sin interpolación. No se infieren precipitaciones,
-                      cierres ni condiciones de seguridad.
-                    </p>
+                    {weather.state.status === 'ready' &&
+                      weather.state.value &&
+                      !weather.state.value.condition && (
+                        <Notice warning>{weather.state.value.reason}</Notice>
+                      )}
                   </div>
-                )}
-              </Panel>
+                  <p className="muted point-method">
+                    Muestra de la hora completa anterior, sin interpolación.
+                  </p>
+                </Panel>
+              </div>
             </>
           )}
         </div>

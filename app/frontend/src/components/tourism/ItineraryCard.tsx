@@ -16,7 +16,7 @@ export function ItineraryCard({ itinerary }: { itinerary: Itinerary }) {
     <article className="itinerary-card">
       <div className="itinerary-art">
         <TerrainArt variant={itinerary.illustration} />
-        <span className="art-label">Ilustración conceptual</span>
+        <span className="art-label">Paisaje de referencia</span>
       </div>
       <div className="itinerary-body">
         <div className="itinerary-meta">

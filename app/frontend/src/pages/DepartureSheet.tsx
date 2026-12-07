@@ -8,6 +8,7 @@ import {
   Notice,
   PageHeading,
   Panel,
+  ReadingTransition,
   Value,
 } from '../components/ui/Operational';
 import { StageTable } from '../components/weather/StageTable';
@@ -78,25 +79,16 @@ export function DepartureSheet() {
         id="S05"
         title="Ficha para guías y visitantes"
         description="Información de la alternativa seleccionada, reutilizada desde la evaluación."
-        actions={
-          <>
-            <Button onClick={() => void copy()}>
-              <Clipboard size={16} aria-hidden="true" />
-              Copiar resumen
-            </Button>
-            <Button onClick={() => window.print()}>
-              <Printer size={16} aria-hidden="true" />
-              Imprimir ficha
-            </Button>
-          </>
-        }
       />
-      <div className="sheet-screen-controls">
+      <div className="sheet-screen-controls sheet-toolbar">
         <Field label="Alternativa de la ficha" htmlFor="sheet-alternative">
           <select
             id="sheet-alternative"
             value={selected.id}
-            onChange={(event) => setSelectedId(event.target.value)}
+            onChange={(event) => {
+              setSelectedId(event.target.value);
+              setCopyStatus('');
+            }}
           >
             {response.alternatives.map((a, index) => (
               <option key={a.id} value={a.id}>
@@ -105,6 +97,21 @@ export function DepartureSheet() {
             ))}
           </select>
         </Field>
+        <div className="sheet-actions">
+          <Button onClick={() => void copy()}>
+            <Clipboard size={16} aria-hidden="true" />
+            Copiar resumen
+          </Button>
+          <Button onClick={() => window.print()}>
+            <Printer size={16} aria-hidden="true" />
+            Imprimir ficha
+          </Button>
+        </div>
+        {copyStatus && (
+          <p role="status" className="muted sheet-copy-status">
+            {copyStatus}
+          </p>
+        )}
       </div>
       {outdated && (
         <Notice warning>
@@ -112,61 +119,63 @@ export function DepartureSheet() {
           utilizarla.
         </Notice>
       )}
-      <Panel
-        title={selected.itineraryName}
-        subtitle={`Salida ${formatLimaDate(selected.departureAt)} · Fin ${formatLimaDate(selected.finishAt)} · Hora de Perú`}
-        actions={<Badge tone="demo">Datos simulados</Badge>}
-      >
-        <p>
-          {formatDuration(selected.durationMinutes)} estimadas · {selected.summary.evaluatedStages}/
-          {selected.summary.totalStages} etapas con datos · {selected.summary.missingStages} sin
-          información
-        </p>
-        <dl className="weather-metrics">
-          <div>
-            <dt>Temperatura mínima</dt>
-            <dd>
-              <Value value={selected.summary.minTemperatureC} unit="°C" />
-            </dd>
-          </div>
-          <div>
-            <dt>Viento máximo muestreado</dt>
-            <dd>
-              <Value value={selected.summary.maxWindKmh} unit="km/h" />
-            </dd>
-          </div>
-          <div>
-            <dt>Humedad media</dt>
-            <dd>
-              <Value value={selected.summary.meanHumidityPct} unit="%" />
-            </dd>
-          </div>
-        </dl>
-        <p>
-          {preferenceLabels[selected.summary.preference]} ·{' '}
-          {operationalLabels[selected.operational.state]}
-        </p>
-        <DataProvenance metadata={response.metadata} />
-      </Panel>
-      <Panel title="Condiciones por etapa">
-        <StageTable stages={selected.stages} />
-      </Panel>
-      <Panel title="Indicaciones del operador">
-        <p className="operator-notes">
-          {response.request.operatorNotes || 'Sin indicaciones declaradas.'}
-        </p>
-      </Panel>
+      <ReadingTransition key={selected.id} className="sheet-reading">
+        <Panel
+          className="sheet-overview"
+          title={selected.itineraryName}
+          subtitle={`Salida ${formatLimaDate(selected.departureAt)} · Fin ${formatLimaDate(selected.finishAt)} · Hora de Perú`}
+          actions={<Badge tone="demo">Datos simulados</Badge>}
+        >
+          <p>
+            {formatDuration(selected.durationMinutes)} estimadas ·{' '}
+            {selected.summary.evaluatedStages}/{selected.summary.totalStages} etapas con datos ·{' '}
+            {selected.summary.missingStages} sin información
+          </p>
+          <dl className="weather-metrics">
+            <div>
+              <dt>Temperatura mínima</dt>
+              <dd>
+                <Value value={selected.summary.minTemperatureC} unit="°C" />
+              </dd>
+            </div>
+            <div>
+              <dt>Viento máximo muestreado</dt>
+              <dd>
+                <Value value={selected.summary.maxWindKmh} unit="km/h" />
+              </dd>
+            </div>
+            <div>
+              <dt>Humedad media</dt>
+              <dd>
+                <Value value={selected.summary.meanHumidityPct} unit="%" />
+              </dd>
+            </div>
+          </dl>
+          <p>
+            {preferenceLabels[selected.summary.preference]} ·{' '}
+            {operationalLabels[selected.operational.state]}
+          </p>
+          <DataProvenance metadata={response.metadata} />
+        </Panel>
+        <Panel title="Condiciones por etapa">
+          <StageTable stages={selected.stages} />
+        </Panel>
+      </ReadingTransition>
+      <div className="sheet-support">
+        <Panel title="Indicaciones del operador">
+          <p className="operator-notes">
+            {response.request.operatorNotes || 'Sin indicaciones declaradas.'}
+          </p>
+        </Panel>
+        <Panel title="Resumen para copiar" className="sheet-copy-panel">
+          <textarea ref={textRef} aria-label="Resumen de la ficha" readOnly value={text} rows={8} />
+        </Panel>
+      </div>
       <Notice>
         Avisos oficiales no consultados. La ficha no confirma acceso ni seguridad. Datos simulados y
         cobertura geográfica no verificada; no corresponde utilizarla como pronóstico de una salida
         real.
       </Notice>
-      <Panel title="Resumen para copiar" className="sheet-copy-panel">
-        <textarea ref={textRef} aria-label="Resumen de la ficha" readOnly value={text} rows={8} />
-        <p role="status" className="muted">
-          {copyStatus || 'Puedes copiar el resumen sin enviar mensajes desde ARGON.'}
-        </p>
-      </Panel>
       <div className="sheet-screen-controls">
         <ActionLink to="/comparar" secondary>
           Volver a la evaluación

@@ -66,7 +66,7 @@ export function EvolutionChart({
                   <g key={fraction}>
                     <path
                       d={`M48 ${165 - fraction * 130}H488`}
-                      stroke="#dbe5e5"
+                      stroke="#e5e5e5"
                       strokeDasharray="3 4"
                     />
                     <text x="39" y={169 - fraction * 130} textAnchor="end" className="chart-axis">
@@ -97,7 +97,7 @@ export function EvolutionChart({
                     <polyline
                       key={i}
                       points={segment.join(' ')}
-                      stroke="#087f75"
+                      stroke="#202020"
                       strokeWidth="2.5"
                       fill="none"
                     />
@@ -110,7 +110,7 @@ export function EvolutionChart({
                         cx={point.x}
                         cy={point.y}
                         r="5"
-                        fill="#087f75"
+                        fill="#202020"
                         stroke="#fff"
                         strokeWidth="2"
                         tabIndex={0}

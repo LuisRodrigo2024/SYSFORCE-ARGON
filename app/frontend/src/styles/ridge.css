@@ -1,0 +1,1502 @@
+/* Ridge: a shared scale and a horizontal expedition navigation. */
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('/fonts/space-grotesk.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+}
+:root {
+  --font-heading: 'Space Grotesk', sans-serif;
+}
+.app-shell {
+  display: block;
+}
+.sidebar {
+  position: sticky;
+  inset: 0 0 auto;
+  width: 100%;
+  height: 86px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  padding: 0 4%;
+  background: #fafafa;
+  color: #202020;
+  border: 0;
+  border-bottom: 1px solid #dedede;
+}
+.brand {
+  flex-shrink: 0;
+  gap: 8px;
+}
+.brand-mark {
+  color: #222;
+  width: 29px;
+  height: 32px;
+}
+.brand-mark svg {
+  width: 30px;
+  height: 30px;
+}
+.brand > span:last-child {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+.brand small {
+  font-family: var(--font-sans);
+  color: #666;
+  font-size: 9px;
+  margin-top: 6px;
+}
+.sidebar nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+.nav-caption,
+.sidebar-bottom,
+.nav-pill,
+.nav-indicator {
+  display: none;
+}
+.sidebar .nav-secondary {
+  display: contents;
+}
+.sidebar .nav-item,
+.sidebar .nav-secondary .nav-item {
+  position: relative;
+  margin: 0;
+  min-height: 44px;
+  padding: 12px 13px;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #656565;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+}
+.nav-item svg {
+  width: 16px;
+  height: 16px;
+}
+.sidebar .nav-item::after {
+  content: '';
+  position: absolute;
+  bottom: 5px;
+  left: 13px;
+  right: 13px;
+  height: 2px;
+  background: #222;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.25s;
+}
+.sidebar .nav-item.active,
+.sidebar .nav-item:hover {
+  background: transparent;
+  color: #111;
+  transform: none;
+}
+.sidebar .nav-item.active::after,
+.sidebar .nav-item:hover::after {
+  transform: scaleX(1);
+}
+.workspace {
+  width: 100%;
+  margin: 0;
+}
+.topbar {
+  min-height: 54px;
+  height: 54px;
+  padding: 0 4%;
+  background: #fafafa;
+}
+.topbar .breadcrumb {
+  font-size: 12px;
+}
+.demo-indicator {
+  font-size: 11px;
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+.page {
+  max-width: 1440px;
+  padding: 40px 4% 56px;
+  margin-inline: auto;
+}
+.home-page {
+  padding-top: 0;
+  max-width: 1440px;
+}
+.expedition-hero {
+  margin: 0;
+  min-height: 540px;
+  border-radius: 16px;
+  padding: 30px 40px;
+}
+.expedition-topline {
+  top: 28px;
+  left: 40px;
+  right: 40px;
+  font-size: 12px;
+}
+.expedition-content {
+  padding-top: 85px;
+  padding-bottom: 34px;
+  max-width: 740px;
+}
+.expedition-hero h1 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(40px, 4.5vw, 64px);
+  font-weight: 500;
+  letter-spacing: -3px;
+  line-height: 1.08;
+}
+.hero-kicker {
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+.expedition-description {
+  font-size: 14px;
+  line-height: 1.75;
+  max-width: 455px;
+  margin-top: 22px;
+}
+.expedition-side-note {
+  right: 40px;
+  bottom: 135px;
+  font-size: 11px;
+}
+.expedition-orbit {
+  width: 58px;
+  height: 58px;
+}
+.expedition-bottomline {
+  font-size: 11px;
+  padding-top: 20px;
+}
+.button,
+.operational-page .button {
+  font-size: 13px;
+  border-radius: 6px;
+}
+.workflow-strip {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+}
+.workflow-strip > a,
+.workflow-strip > a:first-child,
+.workflow-strip > a:last-child {
+  padding: 26px 24px;
+  min-height: 100px;
+}
+.workflow-strip strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+.workflow-strip small {
+  font-size: 12px;
+}
+.workflow-number {
+  display: block;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 12px;
+  color: #686868;
+}
+.section-heading h2,
+.resolution-intro h2 {
+  font-size: 32px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -1.2px;
+}
+.catalog-section {
+  padding-top: 42px;
+}
+.section-description,
+.itinerary-body > p,
+.resolution-intro > p:not(.eyebrow) {
+  font-size: 14px;
+}
+.itinerary-art {
+  height: 240px;
+}
+.itinerary-body h3 {
+  font-size: 25px;
+  font-weight: 500;
+}
+.itinerary-meta,
+.itinerary-facts {
+  font-size: 12px;
+}
+.operational-page h1 {
+  font-size: 36px;
+  font-weight: 500;
+  letter-spacing: -1.2px;
+}
+.op-heading p:not(.eyebrow) {
+  font-size: 14px;
+}
+.panel-heading h2 {
+  font-size: 20px;
+  letter-spacing: -0.5px;
+  font-weight: 500;
+}
+.panel-heading p,
+.muted,
+.field small,
+.alternative-info,
+.sampling-note {
+  font-size: 12px;
+}
+.field label {
+  font-size: 12px;
+}
+.field input,
+.field select,
+.field textarea {
+  font-size: 14px;
+}
+.planning-summary .panel-heading h2 {
+  font-size: 22px;
+}
+.planning-summary li strong,
+.planning-summary .compact-dl > div {
+  font-size: 12px;
+}
+.planning-summary li span:not(.alternative-letter),
+.planning-summary .panel-heading p {
+  font-size: 12px;
+}
+.comparison-card h2 {
+  font-size: 24px;
+}
+.operational-page .weather-metrics dt {
+  font-size: 12px;
+}
+.footer {
+  padding-inline: 4%;
+  font-size: 11px;
+}
+@media (max-width: 1100px) and (min-width: 768px) {
+  .sidebar {
+    gap: 12px;
+    padding-inline: 3%;
+  }
+  .sidebar .nav-item,
+  .sidebar .nav-secondary .nav-item {
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+  .nav-item svg {
+    display: none;
+  }
+  .brand small {
+    display: none;
+  }
+  .workflow-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .workflow-number {
+    display: none;
+  }
+  .workflow-strip small {
+    font-size: 11px;
+  }
+}
+@media (max-width: 767px) {
+  .sidebar {
+    height: 72px;
+    padding: 0 20px;
+  }
+  .mobile-menu {
+    color: #222;
+    border-color: #ccc;
+  }
+  .sidebar nav {
+    display: none;
+    position: absolute;
+    top: 72px;
+    left: 0;
+    right: 0;
+    padding: 16px 20px;
+    background: #fafafa;
+    box-shadow: 0 20px 24px #00000014;
+  }
+  .sidebar nav.nav-open {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+  .sidebar .nav-item,
+  .sidebar .nav-secondary .nav-item {
+    min-height: 48px;
+    font-size: 14px;
+    padding: 13px 10px;
+  }
+  .sidebar .nav-item::after {
+    left: 10px;
+    right: auto;
+    width: 28px;
+  }
+  .workspace {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+  }
+  .topbar {
+    padding: 12px 20px;
+    height: auto;
+    min-height: 70px;
+  }
+  .page {
+    padding: 28px 20px 36px;
+  }
+  .home-page {
+    padding-top: 0;
+  }
+  .expedition-hero {
+    min-height: 570px;
+    padding: 24px;
+    border-radius: 12px;
+    margin: 0 -8px;
+  }
+  .expedition-topline {
+    top: 24px;
+    left: 24px;
+    right: 24px;
+    font-size: 10px;
+  }
+  .expedition-topline > span:last-child {
+    display: none;
+  }
+  .expedition-content {
+    padding-top: 100px;
+    padding-bottom: 28px;
+  }
+  .expedition-hero h1 {
+    font-size: clamp(34px, 9vw, 48px);
+    letter-spacing: -1.7px;
+    line-height: 1.1;
+  }
+  .expedition-description {
+    font-size: 13px;
+  }
+  .hero-kicker {
+    font-size: 12px;
+  }
+  .expedition-side-note {
+    display: none;
+  }
+  .expedition-bottomline {
+    font-size: 10px;
+  }
+  .workflow-strip {
+    grid-template-columns: 1fr;
+    margin: 0;
+    padding: 8px 0;
+  }
+  .workflow-strip > a,
+  .workflow-strip > a:first-child,
+  .workflow-strip > a:last-child {
+    padding: 20px 4px;
+    min-height: 82px;
+  }
+  .workflow-number {
+    display: block;
+  }
+  .section-heading h2,
+  .resolution-intro h2 {
+    font-size: 28px;
+    letter-spacing: -1px;
+  }
+  .section-description,
+  .itinerary-body > p {
+    font-size: 13px;
+  }
+  .itinerary-art {
+    height: 215px;
+  }
+  .operational-page h1 {
+    font-size: 30px;
+    letter-spacing: -1px;
+  }
+  .panel-heading h2 {
+    font-size: 19px;
+  }
+  .field input,
+  .field select,
+  .field textarea {
+    font-size: 16px;
+  }
+}
+@media print {
+  .sidebar {
+    display: none;
+  }
+  .topbar {
+    display: none;
+  }
+  .page {
+    padding: 0;
+  }
+}
+
+/* The route preview shares the same catalogue and stage times as the explorer. */
+.expedition-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
+  align-items: end;
+  gap: 40px;
+  padding: 72px 4% 40px;
+  min-height: 580px;
+}
+.expedition-content {
+  padding: 0 0 14px;
+}
+.expedition-image img {
+  filter: saturate(0.42) brightness(0.86);
+}
+.expedition-hero::after {
+  background:
+    linear-gradient(90deg, #131813bc, transparent 72%),
+    linear-gradient(0deg, #101510ba, transparent 85%);
+}
+.expedition-hero h1 {
+  line-height: 1.03;
+  font-size: clamp(46px, 5.1vw, 76px);
+}
+.expedition-hero h1 em {
+  font:
+    italic 1em Georgia,
+    serif;
+  letter-spacing: -0.055em;
+}
+.expedition-description {
+  color: #f3f3eb;
+  font-size: 16px;
+}
+.trail-console {
+  background: #f4f1e8f5;
+  color: #20251f;
+  padding: 22px;
+  border-radius: 12px;
+  backdrop-filter: blur(14px);
+  box-shadow: 0 12px 35px #0002;
+}
+.trail-console header,
+.trail-console > a,
+.trail-reading p,
+.trail-reading li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.trail-console header,
+.trail-console > a,
+.trail-reading li {
+  justify-content: space-between;
+}
+.trail-console header {
+  font-weight: 650;
+  font-size: 14px;
+}
+.trail-switch {
+  display: flex;
+  gap: 4px;
+  margin: 14px 0 20px;
+}
+.trail-switch button {
+  flex: 1;
+  min-height: 44px;
+  font-size: 12px;
+  border: 1px solid #bcbfb5;
+  border-radius: 6px;
+  line-height: 1.3;
+  padding: 4px;
+}
+.trail-switch button[aria-pressed='true'] {
+  background: #252b25;
+  color: white;
+}
+.trail-reading h2 {
+  font-size: 24px;
+  line-height: 1.15;
+  font-weight: 550;
+}
+.trail-reading p,
+.trail-reading li {
+  font-size: 12px;
+  line-height: 1.55;
+}
+.trail-reading p {
+  margin: 8px 0 14px;
+}
+.trail-reading ol {
+  padding: 0 0 0 12px;
+  margin: 0 0 18px;
+  border-left: 1px solid #b9beb2;
+}
+.trail-reading li {
+  position: relative;
+  margin-block: 6px;
+}
+.trail-reading li::before {
+  content: '';
+  position: absolute;
+  left: -15px;
+  width: 5px;
+  height: 5px;
+  background: #626e60;
+  border-radius: 50%;
+}
+.trail-reading time {
+  white-space: nowrap;
+  color: #545c51;
+}
+.trail-console > a {
+  border-top: 1px solid #c6c8bf;
+  padding-top: 12px;
+  min-height: 44px;
+  font-weight: 600;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .trail-console {
+    animation: content-arrive 0.45s var(--ease-out) both;
+  }
+  .trail-switch button {
+    transition:
+      background 0.2s,
+      color 0.2s;
+  }
+  .op-panel:focus-within {
+    border-color: #a3ada2;
+  }
+}
+@media (max-width: 767px) {
+  .expedition-hero {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding: 86px 20px 20px;
+  }
+  .expedition-content {
+    padding: 0;
+  }
+  .expedition-hero h1 {
+    font-size: clamp(35px, 9vw, 54px);
+  }
+  .expedition-description {
+    font-size: 14px;
+  }
+  .trail-console {
+    padding: 16px;
+  }
+  .expedition-image img {
+    object-position: 53% top;
+  }
+  .trail-reading ol {
+    display: none;
+  }
+}
+
+/* The stage detail pairs an honest terrain sketch with its active forecast. */
+.stage-relief {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.72fr) minmax(0, 1.28fr);
+  align-items: center;
+  gap: 22px;
+  margin-top: 22px;
+  padding: 18px;
+  overflow: hidden;
+  border: 1px solid #dcded6;
+  border-radius: 10px;
+  background: linear-gradient(130deg, #f3f3ec, #e9eee7);
+}
+.relief-kicker {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #4e594b;
+  font-size: 13px;
+  font-weight: 650;
+}
+.relief-kicker span {
+  margin-left: auto;
+  color: #646a60;
+  font-variant-numeric: tabular-nums;
+}
+.relief-copy h3 {
+  margin-top: 15px;
+  color: #222820;
+  font-size: 23px;
+  line-height: 1.2;
+}
+.relief-elapsed {
+  margin-top: 7px;
+  color: #525a4f;
+  font-size: 14px;
+}
+.relief-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin-top: 18px;
+  color: #5e6559;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.relief-note svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.relief-visual {
+  perspective: 700px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: linear-gradient(145deg, #dce2d7, #afbba9);
+}
+.relief-visual svg {
+  display: block;
+  width: 100%;
+  height: 188px;
+  transform: rotateX(5deg) scale(1.03);
+  transform-origin: center bottom;
+}
+.relief-visual text {
+  fill: #303a2e;
+  font-family: var(--font-sans);
+  font-size: 8px;
+  letter-spacing: 1px;
+  font-weight: 700;
+}
+.stage-weather-caption {
+  margin-bottom: 12px;
+  color: #505a4d;
+  font-size: 13px;
+  font-weight: 600;
+}
+.local-weather-result .weather-metrics {
+  margin-top: 0;
+}
+.local-weather-result .weather-metrics dd {
+  font-size: clamp(24px, 3vw, 34px);
+}
+.local-weather-result .weather-metrics dt {
+  font-size: 13px;
+}
+.stage-timeline button[aria-pressed='true'] {
+  background: #ececee;
+  box-shadow: inset 3px 0 #333338;
+}
+
+/* One shared time selection; the route points control the adjacent detail. */
+.explorer-query-toolbar .panel-heading {
+  margin-bottom: 16px;
+}
+.explorer-time-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  max-width: 620px;
+}
+.stage-workspace {
+  display: grid;
+  grid-template-columns: minmax(230px, 0.8fr) minmax(0, 1.4fr);
+  gap: 20px;
+  align-items: start;
+}
+.stage-workspace > .op-panel {
+  min-width: 0;
+  margin: 0;
+}
+.stage-workspace .stage-timeline {
+  margin-top: 0;
+}
+.stage-workspace .stage-relief {
+  grid-template-columns: 1fr;
+  gap: 16px;
+  margin-top: 0;
+}
+.stage-workspace .relief-copy h3 {
+  margin-top: 10px;
+  font-size: 24px;
+}
+.stage-workspace .relief-visual svg {
+  height: 240px;
+  transform: rotateX(10deg) scale(1.03);
+}
+.stage-workspace .relief-note {
+  margin-top: 12px;
+}
+.stage-workspace .local-weather-result {
+  margin-top: 18px;
+}
+@media (max-width: 1100px) {
+  .stage-workspace {
+    grid-template-columns: 1fr;
+  }
+  .stage-navigation-panel .stage-timeline {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding-bottom: 10px;
+    scroll-snap-type: x proximity;
+  }
+  .stage-navigation-panel .stage-timeline li {
+    flex: 0 0 230px;
+    scroll-snap-align: start;
+  }
+  .stage-navigation-panel .stage-timeline li::before {
+    display: none;
+  }
+  .stage-navigation-panel .stage-timeline button {
+    height: 100%;
+    width: 100%;
+  }
+}
+@media (max-width: 480px) {
+  .explorer-time-fields {
+    gap: 12px;
+  }
+  .stage-workspace .relief-visual svg {
+    height: 200px;
+  }
+  .stage-workspace .relief-copy h3 {
+    font-size: 22px;
+  }
+}
+
+/* Raise supporting text to a comfortable reading size across the screens. */
+.sidebar .nav-item,
+.sidebar .nav-secondary .nav-item {
+  font-size: 14px;
+}
+.nav-caption,
+.brand small,
+.region-mark small,
+.project-credit,
+.workflow-number,
+.section-heading .eyebrow,
+.itinerary-meta,
+.itinerary-facts,
+.op-heading .eyebrow,
+.field label,
+.field small,
+.alternative-info,
+.data-provenance,
+.sampling-note,
+.operational-page .weather-metrics dt {
+  font-size: 13px;
+}
+.section-description,
+.itinerary-body > p,
+.panel-heading p,
+.op-heading p:not(.eyebrow),
+.muted,
+.op-notice,
+.notice-warning,
+.stage-timeline strong,
+.stage-timeline small,
+.comparison-choice,
+.chart-series figcaption,
+.weather-table th,
+.weather-table td {
+  font-size: 13px;
+}
+.demo-indicator,
+.topbar .breadcrumb,
+.button,
+.operational-page .button {
+  font-size: 13px;
+}
+@media (max-width: 767px) {
+  .stage-relief {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    margin-top: 16px;
+    padding: 15px;
+  }
+  .relief-copy h3 {
+    margin-top: 10px;
+    font-size: 20px;
+  }
+  .relief-note {
+    margin-top: 10px;
+    font-size: 13px;
+  }
+  .relief-visual svg {
+    height: 160px;
+  }
+  .sidebar .nav-item,
+  .sidebar .nav-secondary .nav-item {
+    font-size: 14px;
+  }
+}
+
+/* Shared selection motion and readable controls across the operational screens. */
+.sidebar .nav-item {
+  isolation: isolate;
+  border-radius: 9px;
+  white-space: nowrap;
+}
+.sidebar .nav-item::after {
+  content: none;
+}
+.sidebar .nav-item:hover:not(.active) {
+  background: #ededee;
+}
+.sidebar .nav-item.active {
+  color: #26262a;
+}
+.nav-selection,
+.planning-section-marker {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 1px solid #d8d8db;
+  border-radius: inherit;
+  background: #e9e9ec;
+  pointer-events: none;
+}
+.sidebar .nav-item:focus-visible,
+.planning-section-nav button:focus-visible {
+  outline: 2px solid #37373f;
+  outline-offset: 2px;
+}
+.planning-section-nav {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  margin-bottom: 15px;
+  padding: 5px;
+  border: 1px solid #dedee1;
+  border-radius: 12px;
+  background: #f3f3f4;
+}
+.planning-section-nav button {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 6px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 650;
+  color: #505056;
+}
+.planning-section-nav button:hover:not([aria-current]) {
+  background: #e8e8eb;
+}
+.planning-section-nav button[aria-current] {
+  color: #26262b;
+}
+.planning-form-section {
+  scroll-margin-top: 105px;
+  min-width: 0;
+}
+.planning-form-section:focus-visible > .op-panel {
+  outline: 2px solid #48484f;
+  outline-offset: 2px;
+}
+.operational-page .field :is(input, select, textarea) {
+  min-height: 44px;
+  border-radius: 9px;
+  font-size: 14px;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease,
+    box-shadow 160ms ease;
+}
+.operational-page .field :is(input, select, textarea):focus {
+  border-color: #595964;
+  box-shadow: 0 0 0 3px #48485326;
+}
+.operational-page .field [aria-invalid='true'] {
+  border-color: #ae514b;
+}
+.planner-page .alternative-editor {
+  padding: clamp(14px, 2vw, 22px);
+  border: 1px solid #dedee2;
+  border-radius: 12px;
+  background: #fafafa;
+}
+.planner-page .alternative-editor:focus-within {
+  border-color: #a4a4ad;
+}
+.planner-page .alternative-top h3 {
+  font-size: 15px;
+}
+.evaluate-spinner {
+  display: inline-flex;
+}
+.evaluate-spinner svg {
+  animation: planner-spin 800ms linear infinite;
+}
+@keyframes planner-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@media (min-width: 768px) and (max-width: 1100px) {
+  .sidebar nav .nav-item {
+    font-size: 13px;
+  }
+}
+@media (max-width: 767px) {
+  .sidebar nav.nav-open {
+    gap: 4px;
+    animation: argon-menu-enter 180ms ease-out both;
+  }
+  .sidebar nav .nav-item svg {
+    display: block;
+  }
+  .planning-form-section {
+    scroll-margin-top: 86px;
+  }
+  .operational-page .field :is(input, select, textarea) {
+    font-size: 16px;
+  }
+}
+@media (max-width: 420px) {
+  .planning-section-nav button {
+    flex-direction: column;
+    gap: 4px;
+    padding-inline: 2px;
+  }
+}
+@keyframes argon-menu-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sidebar nav.nav-open,
+  .evaluate-spinner svg {
+    animation: none;
+  }
+  .operational-page .field :is(input, select, textarea) {
+    transition: none;
+  }
+}
+
+/* The planner keeps one editing surface, with a separate review step. */
+.planner-page .planner-grid {
+  grid-template-columns: minmax(180px, 220px) minmax(0, 820px);
+  gap: clamp(20px, 4vw, 58px);
+  align-items: start;
+}
+.planner-page .planning-section-nav {
+  position: sticky;
+  top: 106px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.planner-page .planning-section-nav button {
+  justify-content: flex-start;
+  min-height: 52px;
+  padding: 9px 14px;
+  gap: 12px;
+  font-size: 16px;
+  text-align: left;
+}
+.planner-page .planning-section-nav button[aria-current] {
+  color: #fff;
+}
+.planner-page .planning-section-marker {
+  background: #27272b;
+  border-color: #27272b;
+}
+.planner-workspace {
+  min-width: 0;
+}
+.planner-step-count {
+  margin: 0 0 10px;
+  color: #55555d;
+  font-size: 14px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.planner-page :is(.planning-form-section, .planning-summary) {
+  position: static;
+}
+.planner-page :is(.planning-form-section, .planning-summary) > .op-panel {
+  margin: 0;
+  padding: clamp(20px, 4vw, 40px);
+  border-radius: 15px;
+}
+.planner-page .panel-heading h2 {
+  font-family: var(--font-heading);
+  font-size: clamp(26px, 3.5vw, 36px);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+}
+.planner-page .panel-heading p {
+  font-size: 16px;
+  line-height: 1.5;
+}
+.planner-page .field label,
+.planner-page .compact-dl :is(dt, dd),
+.planner-page .planning-summary li :is(strong, span),
+.planner-page .button {
+  font-size: 15px;
+}
+.planner-page .field :is(input, select, textarea) {
+  min-height: 50px;
+  font-size: 16px;
+  background-color: #f7f7f8;
+}
+.planner-page .field :is(input, select, textarea):focus {
+  background-color: #fff;
+}
+.planner-page .alternative-top h3 {
+  font: 600 21px var(--font-heading);
+}
+.planner-page .alternative-info {
+  font-size: 14px;
+}
+.planner-page .alternative-editor + .alternative-editor {
+  margin-top: 16px;
+}
+.planner-step-actions {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 18px;
+}
+.planner-step-actions .button {
+  min-height: 48px;
+}
+.planner-step-actions .button-primary {
+  margin-left: auto;
+}
+@media (max-width: 900px) {
+  .planner-page .planner-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .planner-page .planning-section-nav {
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 0;
+  }
+  .planner-page .planning-section-nav button {
+    justify-content: center;
+  }
+}
+@media (max-width: 600px) {
+  .planner-page .planning-section-nav button {
+    flex-direction: column;
+    gap: 4px;
+    padding: 7px 2px;
+    font-size: clamp(11px, 3.4vw, 14px);
+  }
+  .planner-page .alternative-form {
+    grid-template-columns: 1fr;
+  }
+  .planner-page .field-pair {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Common reading scale across operations and chrome. */
+.operational-page {
+  --reading-meta: 0.9375rem;
+  --reading-body: 1.0625rem;
+  --reading-title: clamp(1.5rem, 1.25rem + 0.65vw, 2rem);
+  font-size: var(--reading-body);
+}
+.operational-page :is(.op-heading p:not(.eyebrow), .panel-heading p) {
+  font-size: var(--reading-body);
+  line-height: 1.55;
+  max-width: 70ch;
+}
+.operational-page :is(.panel-heading h2, .reading-section-heading h2, .grid-panel-heading h2) {
+  font: 600 var(--reading-title) / 1.15 var(--font-heading);
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+.operational-page
+  :is(
+    .muted,
+    .op-notice,
+    .data-provenance,
+    .field small,
+    .field-error,
+    .summary-footnote,
+    .sampling-note,
+    .reason-list,
+    .grid-availability,
+    .comparison-status,
+    .coverage-count,
+    .comparison-choice,
+    .chart-series figcaption,
+    .weather-table small,
+    .mobile-stage-list article p
+  ) {
+  font-size: var(--reading-meta);
+  line-height: 1.5;
+}
+.operational-page
+  :is(
+    .field label,
+    .compact-dl dt,
+    .compact-dl dd,
+    .op-heading .button,
+    .button,
+    .weather-metrics dt,
+    .weather-table th,
+    .weather-table td
+  ) {
+  font-size: 1rem;
+  line-height: 1.4;
+}
+.operational-page :is(.badge, .op-heading .eyebrow, .weather-table caption) {
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+.operational-page .field :is(input, select, textarea) {
+  min-width: 0;
+  min-height: 50px;
+  font-size: var(--reading-body);
+  line-height: 1.4;
+}
+.operational-page .field > select {
+  text-overflow: ellipsis;
+}
+.footer {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: #53535b;
+  gap: 12px 22px;
+  flex-wrap: wrap;
+}
+.topbar :is(.breadcrumb, .demo-indicator) {
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+.planner-page .planner-workspace {
+  padding-bottom: 8px;
+}
+.planner-page .planner-step-count,
+.planner-page .alternative-info {
+  font-size: var(--reading-meta);
+}
+.planner-page :is(.planning-form-section, .planning-summary) .panel-heading h2 {
+  font-size: clamp(1.65rem, 1.35rem + 1vw, 2.2rem);
+}
+.home-page :is(.editorial-credit, .section-description, .itinerary-meta, .itinerary-facts) {
+  font-size: 0.9375rem;
+}
+.home-reveal:focus-within {
+  transform: none !important;
+  opacity: 1 !important;
+}
+
+/* Explorer: route, time and reading remain distinct at every width. */
+.explorer-page .catalog-option > strong {
+  font-size: 1.125rem;
+}
+.explorer-page .catalog-option :is(p, div, small, span) {
+  font-size: var(--reading-meta);
+  line-height: 1.5;
+}
+.explorer-page .itinerary-detail-hero :is(p, div > span:not(.badge)) {
+  font-size: var(--reading-meta);
+}
+.explorer-page .explorer-query-toolbar {
+  background: #fafafa;
+  border-radius: 14px;
+}
+.explorer-page .explorer-time-fields {
+  max-width: none;
+}
+.stage-navigation-panel .stage-timeline {
+  display: grid;
+  gap: 6px;
+}
+.stage-navigation-panel .stage-timeline li {
+  border: 0;
+}
+.stage-timeline .stage-index {
+  flex: 0 0 30px;
+  height: 30px;
+  font-size: 0.875rem;
+}
+.stage-timeline button > svg {
+  flex-shrink: 0;
+}
+.stage-timeline button :is(strong, small) {
+  font-size: var(--reading-meta);
+}
+.stage-timeline button strong {
+  font-weight: 650;
+}
+.stage-workspace .stage-relief {
+  padding: clamp(14px, 2.4vw, 24px);
+  border-color: #dcdce0;
+  background: #f3f3f5;
+  border-radius: 13px;
+}
+.stage-relief :is(.relief-kicker, .relief-note, .relief-elapsed) {
+  color: #4f4f57;
+  font-size: var(--reading-meta);
+}
+.stage-workspace .stage-relief h3 {
+  color: #252529;
+  font-size: var(--reading-title);
+}
+.relief-visual {
+  background: radial-gradient(ellipse at top, #f7f7f8, #c9c9cf);
+}
+.relief-endpoints {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  background: #eeeef0;
+  color: #35353c;
+  font-size: var(--reading-meta);
+  font-weight: 650;
+}
+.point-reading {
+  margin-top: 18px;
+}
+.stage-workspace .point-reading .local-weather-result {
+  border: 1px solid #dbdbe0;
+  background: #fff;
+  border-radius: 13px;
+  padding: clamp(14px, 2.4vw, 24px);
+  margin: 0;
+}
+.point-reading-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 5px 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #e2e2e5;
+}
+.point-reading-heading h3 {
+  font: 600 1.25rem / 1.25 var(--font-heading);
+}
+.point-reading-heading time {
+  color: #515159;
+  font-size: var(--reading-meta);
+}
+.point-reading .weather-metrics {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 16px 0;
+}
+.point-reading .weather-metrics > div {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 5px;
+  min-width: 0;
+  padding: 11px;
+  border-radius: 9px;
+  background: #f2f2f4;
+}
+.operational-page .point-reading .weather-metrics dt {
+  min-height: 0;
+  color: #44444b;
+  overflow-wrap: anywhere;
+}
+.point-reading .weather-metrics dd {
+  font-size: clamp(1.35rem, 2.1vw, 2rem);
+  line-height: 1.2;
+}
+.point-reading .value-unit {
+  white-space: nowrap;
+  font-size: 0.875rem;
+}
+.point-reading .data-provenance {
+  border-bottom: 0;
+  row-gap: 8px;
+}
+.operational-page .point-method {
+  margin-top: 14px;
+}
+
+/* Laboratory, comparator and sheet use the same heading and result hierarchy. */
+.lab-result-workspace,
+.comparison-overview,
+.evaluation-detail,
+.sheet-reading {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  margin-block: 22px;
+}
+.lab-result-workspace > *,
+.comparison-overview > *,
+.evaluation-detail > *,
+.sheet-reading > * {
+  min-width: 0;
+  margin-block: 0;
+}
+.lab-result-workspace .grid-comparison-stamp {
+  padding: clamp(16px, 3vw, 28px);
+  border: 1px solid #36363b;
+  border-radius: 13px;
+  background: #29292d;
+  color: white;
+}
+.lab-result-workspace .grid-comparison-stamp h2 {
+  color: inherit;
+  font: 600 var(--reading-title) var(--font-heading);
+}
+.lab-result-workspace .grid-comparison-stamp span {
+  font-size: 1rem;
+  color: #e3e3e7;
+}
+.lab-result-workspace .grid-legend {
+  font-size: var(--reading-meta);
+}
+.lab-result-notes {
+  padding: 14px 0;
+  border-top: 1px solid #dcdce0;
+}
+.lab-result-notes .data-provenance {
+  margin-top: 0;
+}
+.laboratory-page .grid-panel-heading p,
+.evaluation-page .chart-tooltip {
+  font-size: var(--reading-meta);
+  line-height: 1.5;
+}
+.reading-section-heading p {
+  color: #54545c;
+  margin: 6px 0 0;
+  font-size: 1rem;
+}
+.comparison-overview .comparison-cards {
+  margin: 0;
+}
+.evaluation-detail .criteria-grid {
+  margin: 0;
+}
+.evaluation-detail .criteria-grid .op-panel {
+  margin: 0;
+}
+.evaluation-detail > .op-panel {
+  border-top: 3px solid #55555d;
+}
+.sheet-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 12px 22px;
+  padding: clamp(14px, 2.2vw, 24px);
+  border: 1px solid #dedee2;
+  border-radius: 13px;
+  background: #fff;
+}
+.sheet-toolbar .field {
+  min-width: 0;
+  margin: 0;
+}
+.sheet-toolbar select {
+  width: 100%;
+}
+.sheet-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sheet-actions .button {
+  min-height: 50px;
+}
+.sheet-copy-status {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.sheet-overview {
+  border-top: 3px solid #55555d;
+}
+.sheet-support {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 16px;
+  align-items: start;
+}
+.sheet-support > .op-panel {
+  min-width: 0;
+  margin: 0;
+}
+.departure-sheet .sheet-copy-panel textarea {
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+@media (max-width: 1100px) {
+  .stage-navigation-panel .stage-timeline {
+    display: flex;
+  }
+}
+@media (max-width: 760px) {
+  .sheet-toolbar,
+  .sheet-support {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 620px) {
+  .point-reading .weather-metrics {
+    grid-template-columns: 1fr;
+  }
+  .point-reading .weather-metrics > div {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto;
+    align-items: center;
+  }
+  .point-reading .weather-metrics dd {
+    text-align: right;
+  }
+}
+@media (max-width: 420px) {
+  .explorer-page .explorer-time-fields,
+  .laboratory-page .lab-controls {
+    grid-template-columns: 1fr;
+  }
+  .operational-page .panel-heading {
+    flex-wrap: wrap;
+  }
+}
+@media print {
+  .sheet-toolbar {
+    display: none;
+  }
+  .sheet-support {
+    display: block;
+  }
+  .sheet-reading {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

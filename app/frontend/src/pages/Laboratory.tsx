@@ -4,7 +4,14 @@ import { FlaskConical, Layers3 } from 'lucide-react';
 import { usePlanning } from '../app/planning-context';
 import { useQuery } from '../hooks/use-query';
 import { productService } from '../services/product-service';
-import { DataProvenance, Field, Notice, PageHeading, Panel } from '../components/ui/Operational';
+import {
+  DataProvenance,
+  Field,
+  Notice,
+  PageHeading,
+  Panel,
+  ReadingTransition,
+} from '../components/ui/Operational';
 import { Feedback } from '../components/feedback/Feedback';
 import { GridPanel } from '../components/weather/GridPanel';
 import { Badge } from '../components/ui/primitives';
@@ -30,7 +37,7 @@ export function Laboratory() {
   const information = useQuery(loadInformation);
   const info = variableInfo[variable];
   return (
-    <div className="page operational-page">
+    <div className="page operational-page laboratory-page">
       <PageHeading
         id="S06"
         title="Laboratorio del modelo"
@@ -46,6 +53,7 @@ export function Laboratory() {
       {data.status === 'ready' && (
         <>
           <Panel
+            className="lab-query-panel"
             title="Explorar el escenario meteorológico"
             subtitle="Los controles actualizan ambas matrices y mantienen una escala común."
           >
@@ -102,9 +110,8 @@ export function Laboratory() {
             />
           )}
           {query.state.status === 'ready' && (
-            <>
-              <DataProvenance metadata={query.state.value.metadata} />
-              <div className="grid-comparison-stamp">
+            <section className="lab-result-workspace" aria-label="Comparación de grillas">
+              <ReadingTransition className="grid-comparison-stamp">
                 <h2>
                   {info.label} <span>· {info.unit}</span>
                 </h2>
@@ -112,7 +119,7 @@ export function Laboratory() {
                   Hora válida: <strong>{formatLimaDate(query.state.value.metadata.validAt)}</strong>{' '}
                   · Perú
                 </span>
-              </div>
+              </ReadingTransition>
               <div id="grid-scale" className="grid-legend">
                 <strong>Escala compartida · {info.unit}</strong>
                 <span>
@@ -143,12 +150,15 @@ export function Laboratory() {
                   />
                 ))}
               </div>
-              <p className="muted">
-                Escala compartida y fija para la variable. Valores fuera del rango se saturan
-                visualmente; el valor exacto se conserva en la consulta de celda. Matrices adaptadas
-                al panel, sin proporciones de mapa.
-              </p>
-            </>
+              <div className="lab-result-notes">
+                <DataProvenance metadata={query.state.value.metadata} />
+                <p className="muted">
+                  Escala compartida y fija para la variable. Valores fuera del rango se saturan
+                  visualmente; el valor exacto se conserva en la consulta de celda. Matrices
+                  adaptadas al panel, sin proporciones de mapa.
+                </p>
+              </div>
+            </section>
           )}
           <div className="lab-explanation">
             <Panel

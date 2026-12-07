@@ -11,12 +11,14 @@ import { Laboratory } from '../pages/Laboratory';
 import { Explorer } from '../pages/Explorer';
 import { DepartureSheet } from '../pages/DepartureSheet';
 function RouteEffects() {
-  const { pathname, search } = useLocation();
+  const { pathname } = useLocation();
   useEffect(() => {
     document.title = `ARGON · ${screenInfo[pathname]?.title ?? 'Ruta no encontrada'}`;
+  }, [pathname]);
+  useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
     document.getElementById('main-content')?.focus({ preventScroll: true });
-  }, [pathname, search]);
+  }, [pathname]);
   return null;
 }
 export function App() {
