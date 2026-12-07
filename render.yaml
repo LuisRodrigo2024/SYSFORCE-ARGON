@@ -1,0 +1,23 @@
+# Blueprint de Render para el backend de ARGON (Dashboard → New → Blueprint → este repositorio).
+services:
+  - type: web
+    name: argon-api
+    runtime: python
+    plan: free
+    rootDir: .
+    buildCommand: >-
+      pip install -r app/backend/requirements.txt &&
+      if [ "$ARGON_ENGINE" = "torch" ]; then pip install torch --index-url https://download.pytorch.org/whl/cpu; fi
+    startCommand: cd app/backend && uvicorn argon_api.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/salud
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+      - key: ARGON_ENGINE
+        value: mock            # cambiar a torch cuando models/modelo.pt y modelo_stats.npz estén en el repo
+      - key: ARGON_ADMIN_TOKEN
+        generateValue: true
+      - key: ARGON_CORS_ORIGINS
+        value: https://argon-sysforce-demo.vercel.app,http://localhost:5173
+      - key: ARGON_FORECAST_HOURS
+        value: "120"
