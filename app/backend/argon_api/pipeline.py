@@ -27,12 +27,13 @@ log = logging.getLogger("argon.pipeline")
 _lock = threading.Lock()
 
 
-def fetch_gfs(forecast_hours: int):
+def fetch_gfs(forecast_hours: int, past_hours: int | None = None):
     """Usa el script OFICIAL de la plantilla para tener la misma entrada que el modelo."""
     if str(APP_DIR) not in sys.path:
         sys.path.insert(0, str(APP_DIR))
     from gfs_forecast import get_gfs_forecast              # app/gfs_forecast.py
-    return get_gfs_forecast(forecast_hours=forecast_hours, past_hours=2)
+    return get_gfs_forecast(forecast_hours=forecast_hours,
+                            past_hours=settings.past_hours if past_hours is None else past_hours)
 
 
 def gfs_issued_time(now: datetime | None = None) -> tuple[datetime, str]:

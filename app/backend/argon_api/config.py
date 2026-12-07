@@ -46,6 +46,9 @@ class Settings:
 
     # --- Pronóstico --------------------------------------------------------
     forecast_hours: int = field(default_factory=lambda: int(_env("ARGON_FORECAST_HOURS", "120")))
+    # Horas pasadas que también se descargan: cubren el día completo en Lima (la web
+    # consulta "hoy" desde las 00:00) y dan contexto t-2, t-1 a la primera hora.
+    past_hours: int = field(default_factory=lambda: int(_env("ARGON_PAST_HOURS", "30")))
     refresh_every_hours: float = field(default_factory=lambda: float(_env("ARGON_REFRESH_HOURS", "6")))
     auto_refresh: bool = field(default_factory=lambda: _env("ARGON_AUTO_REFRESH", "1") == "1")
     forecast_warning_age_hours: float = 6.0

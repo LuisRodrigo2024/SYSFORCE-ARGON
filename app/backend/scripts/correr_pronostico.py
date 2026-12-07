@@ -18,8 +18,11 @@ from argon_api.pipeline import run_forecast  # noqa: E402
 
 
 def _demo_fetch(hours: int):
+    from datetime import datetime, timedelta, timezone
+    from argon_api.config import settings
     from argon_api.demo_data import fake_gfs
-    return fake_gfs(hours + 2)
+    start = datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0) - timedelta(hours=settings.past_hours)
+    return fake_gfs(hours + settings.past_hours, start=start)
 
 
 if __name__ == "__main__":
