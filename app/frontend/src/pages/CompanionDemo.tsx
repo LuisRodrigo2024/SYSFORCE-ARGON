@@ -35,7 +35,10 @@ export function CompanionDemo() {
       <header className="op-heading">
         <div>
           <h1>Prueba el acompañante</h1>
-          <p>Espera el aviso simulado. Al finalizar, puedes añadir una foto y compartir tu imagen.</p>
+          <p>
+            Espera el aviso simulado. Al finalizar, puedes elegir una foto de fondo y compartir tu
+            imagen.
+          </p>
         </div>
       </header>
       {state.status === 'loading' && <p role="status">Cargando ruta de ejemplo…</p>}

@@ -46,6 +46,42 @@ export async function createTripImage(
 
   ctx.fillStyle = '#0e2134';
   ctx.fillRect(0, 0, width, canvas.height);
+
+  if (photo) {
+    const url = URL.createObjectURL(photo);
+    try {
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      const height = canvas.height;
+      const scale = Math.max(width / image.width, height / image.height);
+      const sw = width / scale;
+      const sh = height / scale;
+      ctx.drawImage(
+        image,
+        (image.width - sw) / 2,
+        (image.height - sh) / 2,
+        sw,
+        sh,
+        0,
+        0,
+        width,
+        height,
+      );
+      const shade = ctx.createLinearGradient(0, 0, 0, height);
+      shade.addColorStop(0, 'rgba(7, 19, 31, .83)');
+      shade.addColorStop(190 / height, 'rgba(7, 19, 31, .78)');
+      shade.addColorStop(320 / height, 'rgba(7, 19, 31, .08)');
+      shade.addColorStop(540 / height, 'rgba(7, 19, 31, .08)');
+      shade.addColorStop(680 / height, 'rgba(7, 19, 31, .84)');
+      shade.addColorStop(1, 'rgba(7, 19, 31, .91)');
+      ctx.fillStyle = shade;
+      ctx.fillRect(0, 0, width, height);
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
   ctx.fillStyle = '#98e5cf';
   ctx.font = 'bold 28px system-ui, sans-serif';
   ctx.fillText('ARGON · RUTA PLANIFICADA', margin, 62);
@@ -54,33 +90,6 @@ export async function createTripImage(
   ctx.fillText(trip.itineraryName, margin, 132, width - 2 * margin);
   ctx.font = '28px system-ui, sans-serif';
   ctx.fillText(`Salida prevista · ${formatLimaDate(trip.departureAt)} · Perú`, margin, 181);
-
-  if (photo) {
-    const url = URL.createObjectURL(photo);
-    try {
-      const image = new Image();
-      image.src = url;
-      await image.decode();
-      const targetWidth = width - 2 * margin;
-      const targetHeight = photoHeight - 34;
-      const scale = Math.max(targetWidth / image.width, targetHeight / image.height);
-      const sw = targetWidth / scale;
-      const sh = targetHeight / scale;
-      ctx.drawImage(
-        image,
-        (image.width - sw) / 2,
-        (image.height - sh) / 2,
-        sw,
-        sh,
-        margin,
-        215,
-        targetWidth,
-        targetHeight,
-      );
-    } finally {
-      URL.revokeObjectURL(url);
-    }
-  }
 
   const top = 245 + photoHeight;
   const metrics = [

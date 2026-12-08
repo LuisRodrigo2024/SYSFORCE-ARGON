@@ -127,7 +127,7 @@ export function TripCompanion({
             evaluación.
           </p>
           <label className="trip-photo">
-            Tomar o elegir una foto (opcional)
+            Tomar o elegir una foto de fondo (opcional)
             <input
               ref={photoInput}
               type="file"
