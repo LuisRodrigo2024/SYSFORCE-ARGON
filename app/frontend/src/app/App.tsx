@@ -9,6 +9,7 @@ import { Planner } from '../pages/Planner';
 import { Evaluation } from '../pages/Evaluation';
 import { Explorer } from '../pages/Explorer';
 import { DepartureSheet } from '../pages/DepartureSheet';
+import { CompanionDemo } from '../pages/CompanionDemo';
 function RouteEffects() {
   const { pathname } = useLocation();
   useEffect(() => {
@@ -33,6 +34,7 @@ export function App() {
             {/* Ruta /laboratorio oculta temporalmente del frontend; conservar src/pages/Laboratory.tsx */}
             <Route path="/explorar" element={<Explorer />} />
             <Route path="/ficha" element={<DepartureSheet />} />
+            <Route path="/acompanante-demo" element={<CompanionDemo />} />
             <Route path="*" element={<NotFound />} />
           </Route>
         </Routes>

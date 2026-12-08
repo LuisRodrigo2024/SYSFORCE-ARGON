@@ -68,6 +68,9 @@ export function OperationsCenter() {
             <ActionLink to="/explorar" secondary>
               Explorar itinerarios
             </ActionLink>
+            <ActionLink to="/acompanante-demo" secondary>
+              Probar acompañante
+            </ActionLink>
           </div>
         </div>
         {route && (

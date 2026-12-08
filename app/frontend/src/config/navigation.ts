@@ -10,4 +10,5 @@ export const screenInfo: Record<string, { id: string; title: string }> = {
   '/planificar': { id: 'S03', title: 'Planificador de operaciones' },
   '/comparar': { id: 'S04', title: 'Evaluación y comparador' },
   '/ficha': { id: 'S05', title: 'Ficha para guías y visitantes' },
+  '/acompanante-demo': { id: 'Demo', title: 'Prueba el acompañante' },
 };

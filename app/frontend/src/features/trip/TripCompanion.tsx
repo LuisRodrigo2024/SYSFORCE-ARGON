@@ -3,8 +3,18 @@ import type { AlternativeEvaluation } from '../../types/domain';
 import { createTripImage, reviewInterval, reviewWeather } from './trip-weather';
 import './trip-companion.css';
 
-export function TripCompanion({ trip, isDemo }: { trip: AlternativeEvaluation; isDemo: boolean }) {
-  const [phase, setPhase] = useState<'ready' | 'active' | 'finished'>('ready');
+export function TripCompanion({
+  trip,
+  isDemo,
+  startImmediately = false,
+}: {
+  trip: AlternativeEvaluation;
+  isDemo: boolean;
+  startImmediately?: boolean;
+}) {
+  const [phase, setPhase] = useState<'ready' | 'active' | 'finished'>(
+    startImmediately ? 'active' : 'ready',
+  );
   const [review, setReview] = useState<ReturnType<typeof reviewWeather>>(null);
   const [checked, setChecked] = useState(false);
   const [photo, setPhoto] = useState<File | null>(null);
