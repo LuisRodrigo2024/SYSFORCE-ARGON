@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import type { AlternativeEvaluation } from '../../types/domain';
 import { createTripImage, reviewInterval, reviewWeather } from './trip-weather';
 import './trip-companion.css';
@@ -19,7 +19,8 @@ export function TripCompanion({
   const [checked, setChecked] = useState(false);
   const [photo, setPhoto] = useState<File | null>(null);
   const [image, setImage] = useState<{ file: File; url: string } | null>(null);
-  const photoInput = useRef<HTMLInputElement>(null);
+  const cameraInput = useRef<HTMLInputElement>(null);
+  const galleryInput = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState('');
 
@@ -54,6 +55,18 @@ export function TripCompanion({
   }
 
   const shareable = image && navigator.canShare?.({ files: [image.file] });
+
+  function selectPhoto(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.currentTarget.files?.[0];
+    event.currentTarget.value = '';
+    if (!file) return;
+    if (file.size > 25 * 1024 * 1024) {
+      setStatus('Elige una foto de hasta 25 MB.');
+      return;
+    }
+    setPhoto(file);
+    void generate(file);
+  }
 
   async function share() {
     if (!image) return;
@@ -127,27 +140,41 @@ export function TripCompanion({
             Incluye las etapas planificadas y el resumen de temperatura, humedad y viento de la
             evaluación.
           </p>
-          <label className="trip-photo">
-            Tomar o elegir una foto de fondo (opcional)
+          <div className="trip-photo-actions" role="group" aria-label="Foto de fondo opcional">
+            <button
+              className="button"
+              type="button"
+              disabled={busy}
+              onClick={() => cameraInput.current?.click()}
+            >
+              Tomar foto
+            </button>
             <input
-              ref={photoInput}
+              ref={cameraInput}
               type="file"
               accept="image/*"
               capture="environment"
               disabled={busy}
-              onChange={(event) => {
-                const file = event.target.files?.[0];
-                if (!file) return;
-                if (file.size > 25 * 1024 * 1024) {
-                  event.target.value = '';
-                  setStatus('Elige una foto de hasta 25 MB.');
-                  return;
-                }
-                setPhoto(file);
-                void generate(file);
-              }}
+              hidden
+              onChange={selectPhoto}
             />
-          </label>
+            <button
+              className="button"
+              type="button"
+              disabled={busy}
+              onClick={() => galleryInput.current?.click()}
+            >
+              Elegir de la galería
+            </button>
+            <input
+              ref={galleryInput}
+              type="file"
+              accept="image/*"
+              disabled={busy}
+              hidden
+              onChange={selectPhoto}
+            />
+          </div>
           {photo && (
             <button
               className="button"
@@ -155,7 +182,6 @@ export function TripCompanion({
               disabled={busy}
               onClick={() => {
                 setPhoto(null);
-                if (photoInput.current) photoInput.current.value = '';
                 void generate(null);
               }}
             >
@@ -163,7 +189,11 @@ export function TripCompanion({
             </button>
           )}
           {!image && !busy && (
-            <button className="button button-primary" type="button" onClick={() => void generate(photo)}>
+            <button
+              className="button button-primary"
+              type="button"
+              onClick={() => void generate(photo)}
+            >
               Reintentar imagen
             </button>
           )}
