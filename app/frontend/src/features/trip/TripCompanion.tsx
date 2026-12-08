@@ -1,6 +1,12 @@
-import { useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type PointerEvent } from 'react';
 import type { AlternativeEvaluation } from '../../types/domain';
-import { createTripImage, reviewInterval, reviewWeather } from './trip-weather';
+import {
+  centeredFrame,
+  createTripImage,
+  reviewInterval,
+  reviewWeather,
+  type PhotoFrame,
+} from './trip-weather';
 import './trip-companion.css';
 
 export function TripCompanion({
@@ -18,11 +24,15 @@ export function TripCompanion({
   const [review, setReview] = useState<ReturnType<typeof reviewWeather>>(null);
   const [checked, setChecked] = useState(false);
   const [photo, setPhoto] = useState<File | null>(null);
+  const [frame, setFrame] = useState(centeredFrame);
   const [image, setImage] = useState<{ file: File; url: string } | null>(null);
   const cameraInput = useRef<HTMLInputElement>(null);
   const galleryInput = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState('');
+  const generation = useRef(0);
+  const timer = useRef<number | undefined>(undefined);
+  const drag = useRef<{ id: number; x: number; y: number; frame: PhotoFrame } | null>(null);
 
   useEffect(() => {
     if (phase !== 'active' || !isDemo || checked) return;
@@ -38,20 +48,39 @@ export function TripCompanion({
     return () => URL.revokeObjectURL(image.url);
   }, [image]);
 
-  async function generate(background: File | null) {
+  useEffect(
+    () => () => {
+      generation.current += 1;
+      window.clearTimeout(timer.current);
+    },
+    [],
+  );
+
+  function generate(background: File | null, crop = centeredFrame, adjusting = false) {
+    const version = ++generation.current;
+    window.clearTimeout(timer.current);
     setBusy(true);
-    setImage(null);
-    setStatus(background ? 'Aplicando la foto de fondo…' : 'Preparando la imagen…');
-    try {
-      const blob = await createTripImage(trip, background, isDemo);
-      const file = new File([blob], 'argon-ruta-planificada.png', { type: 'image/png' });
-      setImage({ file, url: URL.createObjectURL(file) });
-      setStatus('Imagen lista para compartir.');
-    } catch {
-      setStatus('No se pudo preparar la imagen. Puedes reintentar, elegir otra foto o quitarla.');
-    } finally {
-      setBusy(false);
+    if (!adjusting) setImage(null);
+    setStatus(adjusting ? 'Actualizando el encuadre…' : 'Preparando la imagen…');
+
+    async function render() {
+      try {
+        const blob = await createTripImage(trip, background, isDemo, crop);
+        if (version !== generation.current) return;
+        const file = new File([blob], 'argon-ruta-planificada.png', { type: 'image/png' });
+        setImage({ file, url: URL.createObjectURL(file) });
+        setStatus('Imagen lista para compartir.');
+      } catch {
+        if (version !== generation.current) return;
+        setImage(null);
+        setStatus('No se pudo preparar la imagen. Puedes reintentar, elegir otra foto o quitarla.');
+      } finally {
+        if (version === generation.current) setBusy(false);
+      }
     }
+
+    if (adjusting) timer.current = window.setTimeout(() => void render(), 140);
+    else void render();
   }
 
   const shareable = image && navigator.canShare?.({ files: [image.file] });
@@ -65,11 +94,35 @@ export function TripCompanion({
       return;
     }
     setPhoto(file);
-    void generate(file);
+    setFrame(centeredFrame);
+    generate(file);
+  }
+
+  function adjustFrame(next: PhotoFrame) {
+    setFrame(next);
+    generate(photo, next, true);
+  }
+
+  function startDrag(event: PointerEvent<HTMLImageElement>) {
+    if (!photo || !event.isPrimary || event.button !== 0) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY, frame };
+  }
+
+  function moveDrag(event: PointerEvent<HTMLImageElement>) {
+    const start = drag.current;
+    if (!start || start.id !== event.pointerId) return;
+    const { width, height } = event.currentTarget.getBoundingClientRect();
+    const clamp = (value: number) => Math.max(-1, Math.min(1, value));
+    adjustFrame({
+      zoom: start.frame.zoom,
+      x: clamp(start.frame.x + (2 * (event.clientX - start.x)) / width),
+      y: clamp(start.frame.y + (2 * (event.clientY - start.y)) / height),
+    });
   }
 
   async function share() {
-    if (!image) return;
+    if (!image || busy) return;
     try {
       await navigator.share({ files: [image.file], title: trip.itineraryName });
     } catch (error) {
@@ -126,7 +179,7 @@ export function TripCompanion({
             type="button"
             onClick={() => {
               setPhase('finished');
-              void generate(null);
+              generate(null);
             }}
           >
             Finalizar recorrido
@@ -182,25 +235,83 @@ export function TripCompanion({
               disabled={busy}
               onClick={() => {
                 setPhoto(null);
-                void generate(null);
+                setFrame(centeredFrame);
+                generate(null);
               }}
             >
               Quitar foto
             </button>
           )}
+          {photo && image && (
+            <fieldset className="trip-frame">
+              <legend>Ajustar foto de fondo</legend>
+              <p>Arrastra la foto en la vista previa o usa estos controles.</p>
+              <label>
+                Zoom · {Math.round(frame.zoom * 100)} %
+                <input
+                  aria-label="Zoom"
+                  type="range"
+                  min="100"
+                  max="300"
+                  step="5"
+                  value={Math.round(frame.zoom * 100)}
+                  onChange={(event) =>
+                    adjustFrame({ ...frame, zoom: Number(event.target.value) / 100 })
+                  }
+                />
+              </label>
+              <label>
+                Posición horizontal
+                <input
+                  type="range"
+                  min="-100"
+                  max="100"
+                  value={Math.round(frame.x * 100)}
+                  onChange={(event) =>
+                    adjustFrame({ ...frame, x: Number(event.target.value) / 100 })
+                  }
+                />
+              </label>
+              <label>
+                Posición vertical
+                <input
+                  type="range"
+                  min="-100"
+                  max="100"
+                  value={Math.round(frame.y * 100)}
+                  onChange={(event) =>
+                    adjustFrame({ ...frame, y: Number(event.target.value) / 100 })
+                  }
+                />
+              </label>
+              <button className="button" type="button" onClick={() => adjustFrame(centeredFrame)}>
+                Centrar foto
+              </button>
+            </fieldset>
+          )}
           {!image && !busy && (
             <button
               className="button button-primary"
               type="button"
-              onClick={() => void generate(photo)}
+              onClick={() => generate(photo, frame)}
             >
               Reintentar imagen
             </button>
           )}
           {image && (
             <div className="trip-image-result">
-              <img src={image.url} alt={`Imagen para compartir de ${trip.itineraryName}`} />
-              {shareable && (
+              <img
+                className={photo ? 'trip-frame-preview' : undefined}
+                src={image.url}
+                alt={`Imagen para compartir de ${trip.itineraryName}`}
+                draggable={false}
+                onPointerDown={startDrag}
+                onPointerMove={moveDrag}
+                onLostPointerCapture={() => {
+                  drag.current = null;
+                }}
+              />
+              {!busy && shareable && (
                 <button
                   className="button button-primary"
                   type="button"
@@ -209,9 +320,11 @@ export function TripCompanion({
                   Compartir imagen
                 </button>
               )}
-              <a className="button" href={image.url} download={image.file.name}>
-                Descargar PNG
-              </a>
+              {!busy && (
+                <a className="button" href={image.url} download={image.file.name}>
+                  Descargar PNG
+                </a>
+              )}
             </div>
           )}
           <p role="status">{status}</p>

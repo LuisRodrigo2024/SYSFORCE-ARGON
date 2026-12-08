@@ -41,6 +41,27 @@
   border-radius: 0.75rem;
 }
 
+.trip-frame {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0.75rem;
+  border: 1px solid #a9c8c3;
+  border-radius: 0.75rem;
+}
+.trip-frame label {
+  display: grid;
+}
+.trip-frame input {
+  width: 100%;
+  min-height: 44px;
+}
+.trip-image-result .trip-frame-preview {
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+
 @media (max-width: 540px) {
   .trip-companion .button {
     width: 100%;

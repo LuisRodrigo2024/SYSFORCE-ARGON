@@ -3,6 +3,9 @@ import { formatLimaDate } from '../../lib/format';
 
 export const reviewInterval = 15_000;
 
+export type PhotoFrame = { zoom: number; x: number; y: number };
+export const centeredFrame: PhotoFrame = { zoom: 1, x: 0, y: 0 };
+
 export function reviewWeather(trip: AlternativeEvaluation) {
   const stage = trip.stages.find(({ condition }) => condition !== null);
   if (!stage?.condition) return null;
@@ -34,6 +37,7 @@ export async function createTripImage(
   trip: AlternativeEvaluation,
   photo: File | null,
   isDemo: boolean,
+  frame: PhotoFrame = centeredFrame,
 ) {
   const canvas = document.createElement('canvas');
   const width = 1080;
@@ -54,13 +58,13 @@ export async function createTripImage(
       image.src = url;
       await image.decode();
       const height = canvas.height;
-      const scale = Math.max(width / image.width, height / image.height);
+      const scale = Math.max(width / image.width, height / image.height) * frame.zoom;
       const sw = width / scale;
       const sh = height / scale;
       ctx.drawImage(
         image,
-        (image.width - sw) / 2,
-        (image.height - sh) / 2,
+        Math.max(0, image.width - sw) * ((1 - frame.x) / 2),
+        Math.max(0, image.height - sh) * ((1 - frame.y) / 2),
         sw,
         sh,
         0,
