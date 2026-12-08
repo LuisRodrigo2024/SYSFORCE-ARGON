@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { PlanningContext, type SavedEvaluation, type SessionData } from './planning-context';
 import type { PlanningDraft } from '../types/domain';
 import { productService } from '../services/product-service';
@@ -7,6 +7,7 @@ import { serviceError } from '../services/errors';
 export function PlanningProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<SessionData>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
+  const initialized = useRef(false);
   const [draft, setDraft] = useState<PlanningDraft>({
     alternatives: [
       {
@@ -17,18 +18,10 @@ export function PlanningProvider({ children }: { children: ReactNode }) {
         resources: 'unknown',
         access: 'unknown',
       },
-      {
-        id: 'alternative-2',
-        itineraryId: '',
-        date: '',
-        time: '09:00',
-        resources: 'unknown',
-        access: 'unknown',
-      },
     ],
     minTemperature: '',
     maxWind: '',
-    maxDuration: '',
+    maxDuration: '6',
     allowedStart: '',
     allowedEnd: '',
     operatorNotes: '',
@@ -44,6 +37,8 @@ export function PlanningProvider({ children }: { children: ReactNode }) {
       .then(([catalog, availability]) => {
         if (controller.signal.aborted) return;
         setData({ status: 'ready', catalog, availability });
+        if (initialized.current) return;
+        initialized.current = true;
         setDraft((previous) => ({
           ...previous,
           alternatives: previous.alternatives.map((a) => ({
@@ -72,11 +67,11 @@ export function PlanningProvider({ children }: { children: ReactNode }) {
           setData({ status: 'loading' });
           setAttempt((a) => a + 1);
         },
-        planItinerary: (id) =>
+        planItinerary: (id, departure) =>
           setDraft((previous) => ({
             ...previous,
             alternatives: previous.alternatives.map((a, index) =>
-              index === 0 ? { ...a, itineraryId: id } : a,
+              index === 0 ? { ...a, itineraryId: id, ...departure } : a,
             ),
           })),
       }}

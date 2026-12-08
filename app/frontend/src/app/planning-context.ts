@@ -2,6 +2,7 @@ import { createContext, useContext, type Dispatch, type SetStateAction } from 'r
 import type {
   EvaluationResponse,
   Itinerary,
+  PlanningAlternative,
   PlanningDraft,
   ServiceError,
   ServiceStatus,
@@ -23,7 +24,7 @@ export interface PlanningSession {
   setEvaluation: Dispatch<SetStateAction<SavedEvaluation | null>>;
   selectedId: string;
   setSelectedId: Dispatch<SetStateAction<string>>;
-  planItinerary: (id: string) => void;
+  planItinerary: (id: string, departure: Pick<PlanningAlternative, 'date' | 'time'>) => void;
 }
 export const PlanningContext = createContext<PlanningSession | null>(null);
 export function usePlanning() {

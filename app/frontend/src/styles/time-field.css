@@ -1,0 +1,175 @@
+.argon-time-field {
+  position: relative;
+  min-width: 0;
+}
+
+.operational-page .field .argon-time-field input {
+  width: 100%;
+  min-width: 0;
+  padding-inline-end: 48px;
+  font-variant-numeric: tabular-nums;
+}
+
+.argon-time-trigger,
+.argon-time-close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #414148;
+  cursor: pointer;
+}
+
+.argon-time-trigger {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: 4px;
+  transform: translateY(-50%);
+}
+
+.argon-time-trigger:hover:not(:disabled),
+.argon-time-close:hover {
+  background: #e9e9ee;
+  color: #232328;
+}
+
+.argon-time-trigger:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.argon-time-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(350px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid #d8d8df;
+  border-radius: 15px;
+  background: #fff;
+  color: #27272c;
+  box-shadow: 0 22px 65px #1414194d;
+}
+
+.argon-time-dialog::backdrop {
+  background: #19191f73;
+}
+
+.argon-time-picker {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+}
+
+.argon-time-picker header {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.argon-time-picker header h2 {
+  margin: 0;
+  font: 700 1rem / 1.3 var(--font-heading);
+}
+
+.argon-time-picker header p {
+  margin: 3px 0 0;
+  font-size: 1.7rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  font-weight: 750;
+}
+
+.argon-time-close {
+  flex: 0 0 44px;
+}
+
+.argon-time-choices {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.argon-time-choices button {
+  min-width: 0;
+  min-height: 44px;
+  padding: 2px;
+  border: 1px solid #dddde3;
+  border-radius: 7px;
+  background: #f7f7f8;
+  color: #27272c;
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.argon-time-choices button:hover {
+  border-color: #73737c;
+}
+
+.argon-time-choices button[aria-pressed='true'] {
+  border-color: #29292d;
+  background: #29292d;
+  color: #fff;
+  font-weight: 800;
+}
+
+.argon-time-choices > span {
+  grid-column: 1 / -1;
+  color: #55555e;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.argon-time-minutes {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding-top: 9px;
+  border-top: 1px solid #e2e2e6;
+}
+
+.argon-time-minutes:has(button:nth-of-type(5)) {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.argon-time-picker .argon-time-confirm {
+  width: 100%;
+  min-height: 44px;
+  justify-content: center;
+}
+
+.planner-page .alternative-editor .field select {
+  appearance: none;
+  padding-inline-end: 34px;
+  background-image:
+    linear-gradient(45deg, transparent 48%, #414148 50% 68%, transparent 70%),
+    linear-gradient(135deg, transparent 48%, #414148 50% 68%, transparent 70%);
+  background-position:
+    right 16px center,
+    right 12px center;
+  background-size: 5px 6px;
+  background-repeat: no-repeat;
+}
+
+.planner-page .alternative-editor .field :is(input, select):disabled {
+  color: #55555f;
+  opacity: 0.72;
+}
+
+@media (max-width: 360px) {
+  .argon-time-choices:not(.argon-time-minutes) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media print {
+  .argon-time-dialog {
+    display: none;
+  }
+}

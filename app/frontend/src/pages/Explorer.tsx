@@ -1,6 +1,6 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowRight, Clock3, MapPin, Search } from 'lucide-react';
+import { ArrowRight, Clock3, Droplet, MapPin, Search, Thermometer, Wind } from 'lucide-react';
 import { usePlanning } from '../app/planning-context';
 import { useQuery } from '../hooks/use-query';
 import { productService } from '../services/product-service';
@@ -14,16 +14,32 @@ import {
   ReadingTransition,
 } from '../components/ui/Operational';
 import { Badge } from '../components/ui/primitives';
+import { TimeField } from '../components/ui/TimeField';
 import { TerrainArt } from '../components/tourism/TerrainArt';
-import { StageRelief } from '../components/tourism/StageRelief';
+import { StageTiming } from '../components/tourism/StageRelief';
+import { RouteTerrain } from '../components/tourism/RoutePanorama';
+import { getStagePlace } from '../components/tourism/panorama-pilot';
 import { Feedback } from '../components/feedback/Feedback';
-import { formatDuration, formatLimaDate } from '../lib/format';
-import { localParts } from '../lib/time';
+import { formatDuration } from '../lib/format';
+import { localParts, localToIso } from '../lib/time';
+
+const windDirections = [
+  'norte',
+  'noreste',
+  'este',
+  'sureste',
+  'sur',
+  'suroeste',
+  'oeste',
+  'noroeste',
+];
 
 export function Explorer() {
   const { data, retryCatalog, planItinerary } = usePlanning();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
+  const showTerrain = params.get('vista') === '360';
+  const terrainPanel = useRef<HTMLElement>(null);
   const [search, setSearch] = useState('');
   const [kind, setKind] = useState('all');
   const [stageId, setStageId] = useState('');
@@ -35,10 +51,12 @@ export function Explorer() {
     data.status === 'ready' ? data.catalog.find((item) => item.id === selectedId) : undefined;
   const currentStage =
     selected?.stages.find((stage) => stage.id === stageId) ?? selected?.stages[0];
+  const stagePlace = selected && currentStage && getStagePlace(selected.id, currentStage.id);
+  const currentIndex = selected?.stages.findIndex((stage) => stage.id === currentStage?.id) ?? -1;
   const selectedDate = date || (data.status === 'ready' ? data.availability.suggestedDate : '');
   const loader = useCallback(
     (signal: AbortSignal) =>
-      selected && currentStage && selectedDate && time
+      selected && currentStage && localToIso(selectedDate, time)
         ? productService.getLocalWeather(
             { itineraryId: selected.id, stageId: currentStage.id, date: selectedDate, time },
             signal,
@@ -47,6 +65,9 @@ export function Explorer() {
     [selected, currentStage, selectedDate, time],
   );
   const weather = useQuery(loader);
+  useEffect(() => {
+    if (showTerrain) terrainPanel.current?.scrollIntoView({ block: 'start' });
+  }, [showTerrain, data.status]);
   if (data.status === 'loading')
     return (
       <div className="page">
@@ -64,6 +85,67 @@ export function Explorer() {
       item.name.toLocaleLowerCase('es').includes(search.toLocaleLowerCase('es')) &&
       (kind === 'all' || item.kind === kind),
   );
+  const sample = weather.state.status === 'ready' ? weather.state.value : null;
+  const condition = sample?.condition;
+  const windSource =
+    condition && condition.windKmh > 0 && Number.isFinite(condition.windDirectionDegrees)
+      ? windDirections[Math.round(condition.windDirectionDegrees / 45) % 8]
+      : undefined;
+  const pointReading = (
+    <div
+      className="point-reading"
+      aria-live="polite"
+      aria-busy={weather.state.status === 'loading'}
+    >
+      {weather.state.status === 'loading' && (
+        <p className="panorama-weather-status">Actualizando…</p>
+      )}
+      {weather.state.status === 'error' && (
+        <Feedback
+          kind="error"
+          message={weather.state.error.message}
+          onRetry={weather.state.error.retryable ? weather.retry : undefined}
+        />
+      )}
+      {condition && (
+        <ReadingTransition className="local-weather-result">
+          <dl className="panorama-weather-values">
+            <div title="Temperatura estimada">
+              <dt className="sr-only">Temperatura estimada</dt>
+              <dd>
+                <Thermometer size={15} aria-hidden="true" />
+                <span>
+                  <Value value={condition.temperatureC} unit="°C" />
+                </span>
+              </dd>
+            </div>
+            <div title="Humedad relativa">
+              <dt className="sr-only">Humedad relativa</dt>
+              <dd>
+                <Droplet size={15} aria-hidden="true" />
+                <span>
+                  <Value value={condition.humidityPct} unit="%" />
+                </span>
+              </dd>
+            </div>
+            <div title={windSource ? 'Viento del ' + windSource : 'Velocidad del viento'}>
+              <dt className="sr-only">{windSource ? 'Viento del ' + windSource : 'Viento'}</dt>
+              <dd>
+                <Wind size={15} aria-hidden="true" />
+                <span>
+                  <Value value={condition.windKmh} unit="km/h" />
+                </span>
+              </dd>
+            </div>
+          </dl>
+          {!stagePlace && sample && <DataProvenance metadata={sample.metadata} />}
+        </ReadingTransition>
+      )}
+      {weather.state.status === 'ready' &&
+        weather.state.value &&
+        !weather.state.value.condition && <Notice warning>{weather.state.value.reason}</Notice>}
+    </div>
+  );
   return (
     <div className="page operational-page explorer-page">
       <PageHeading
@@ -72,8 +154,8 @@ export function Explorer() {
         description="Conoce el recorrido, revisa sus etapas y consulta condiciones antes de configurar una salida."
       />
       <Notice>
-        Catálogo de demostración. Los nombres, etapas y tiempos son ficticios; la cobertura,
-        elevación, coordenadas y acceso reales no se han verificado.
+        Catálogo de demostración. Las etapas y la meteorología son simuladas. Las ubicaciones
+        ilustran el recorrido y el acceso real queda por verificar.
       </Notice>
       <div className="explorer-grid">
         <aside className="catalog-sidebar">
@@ -159,7 +241,7 @@ export function Explorer() {
                     className="button button-primary"
                     data-guide-target="plan-itinerary"
                     onClick={() => {
-                      planItinerary(selected.id);
+                      planItinerary(selected.id, { date: selectedDate, time });
                       navigate('/planificar');
                     }}
                   >
@@ -184,14 +266,12 @@ export function Explorer() {
                       onChange={(event) => setDate(event.target.value)}
                     />
                   </Field>
-                  <Field label="Hora · Perú" htmlFor="weather-time">
-                    <input
-                      id="weather-time"
-                      type="time"
-                      value={time}
-                      onChange={(event) => setTime(event.target.value)}
-                    />
-                  </Field>
+                  <TimeField
+                    id="weather-time"
+                    label="Hora · Perú"
+                    value={time}
+                    onChange={setTime}
+                  />
                 </div>
               </Panel>
               <div className="stage-workspace">
@@ -218,78 +298,32 @@ export function Explorer() {
                       </li>
                     ))}
                   </ol>
-                  <p className="muted">
-                    {selected.source} Elevación y coordenadas oficiales: no disponibles. Cobertura
-                    por verificar.
-                  </p>
+                  <p className="muted">{selected.source} Cobertura por verificar.</p>
                 </Panel>
                 <Panel className="stage-conditions-panel" title="Detalle de la etapa">
                   {currentStage && (
-                    <StageRelief
+                    <StageTiming
                       name={currentStage.name}
                       elapsedMinutes={currentStage.elapsedMinutes}
-                      index={selected.stages.findIndex((stage) => stage.id === currentStage.id)}
+                      nextElapsedMinutes={selected.stages[currentIndex + 1]?.elapsedMinutes}
+                      durationMinutes={selected.durationMinutes}
+                      index={currentIndex}
                       total={selected.stages.length}
                     />
                   )}
-                  <div
-                    className="point-reading"
-                    aria-live="polite"
-                    aria-busy={weather.state.status === 'loading'}
-                  >
-                    {weather.state.status === 'loading' && (
-                      <Feedback
-                        kind="loading"
-                        message="Actualizando las condiciones de la etapa."
-                      />
-                    )}
-                    {weather.state.status === 'error' && (
-                      <Feedback
-                        kind="error"
-                        message={weather.state.error.message}
-                        onRetry={weather.state.error.retryable ? weather.retry : undefined}
-                      />
-                    )}
-                    {weather.state.status === 'ready' && weather.state.value?.condition && (
-                      <ReadingTransition className="local-weather-result">
-                        <header className="point-reading-heading">
-                          <h3>Consulta del punto</h3>
-                          <time dateTime={weather.state.value.estimatedAt}>
-                            {formatLimaDate(weather.state.value.estimatedAt)} · Perú
-                          </time>
-                        </header>
-                        <dl className="weather-metrics">
-                          <div>
-                            <dt>Temperatura estimada</dt>
-                            <dd>
-                              <Value value={weather.state.value.condition.temperatureC} unit="°C" />
-                            </dd>
-                          </div>
-                          <div>
-                            <dt>Humedad relativa</dt>
-                            <dd>
-                              <Value value={weather.state.value.condition.humidityPct} unit="%" />
-                            </dd>
-                          </div>
-                          <div>
-                            <dt>Viento</dt>
-                            <dd>
-                              <Value value={weather.state.value.condition.windKmh} unit="km/h" />
-                            </dd>
-                          </div>
-                        </dl>
-                        <DataProvenance metadata={weather.state.value.metadata} />
-                      </ReadingTransition>
-                    )}
-                    {weather.state.status === 'ready' &&
-                      weather.state.value &&
-                      !weather.state.value.condition && (
-                        <Notice warning>{weather.state.value.reason}</Notice>
-                      )}
-                  </div>
-                  <p className="muted point-method">
-                    Muestra de la hora completa anterior, sin interpolación.
-                  </p>
+                  {currentStage && stagePlace ? (
+                    <RouteTerrain
+                      panelRef={terrainPanel}
+                      point={stagePlace}
+                      stageNumber={currentIndex + 1}
+                      reading={pointReading}
+                      provenance={
+                        sample?.condition && <DataProvenance metadata={sample.metadata} />
+                      }
+                    />
+                  ) : (
+                    pointReading
+                  )}
                 </Panel>
               </div>
             </>

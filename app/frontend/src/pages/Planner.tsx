@@ -17,6 +17,7 @@ import { useEvaluationAction } from '../hooks/use-evaluation-action';
 import { Feedback } from '../components/feedback/Feedback';
 import { Field, Notice, PageHeading, Panel } from '../components/ui/Operational';
 import { Badge, Button } from '../components/ui/primitives';
+import { TimeField } from '../components/ui/TimeField';
 import type { Declaration, PlanningAlternative } from '../types/domain';
 import { addMinutes, localParts, localToIso } from '../lib/time';
 import { formatDuration, formatLimaDate } from '../lib/format';
@@ -27,6 +28,14 @@ const planningSections = [
   { id: 'planning-constraints', label: 'Restricciones', icon: SlidersHorizontal },
   { id: 'planning-summary', label: 'Revisión', icon: ClipboardCheck },
 ] as const;
+
+const emptyDeparture = {
+  itineraryId: '',
+  date: '',
+  time: '',
+  resources: 'unknown',
+  access: 'unknown',
+} as const;
 
 export function Planner() {
   const { data, draft, setDraft } = usePlanning();
@@ -88,6 +97,34 @@ export function Planner() {
       alternatives: previous.alternatives.map((a, i) => (i === index ? { ...a, ...changes } : a)),
     }));
   }
+  function selectItinerary(index: number, itineraryId: string) {
+    setDraft((previous) => {
+      const alternative = previous.alternatives[index];
+      const date = alternative.date || previous.alternatives[0]?.date || availability.suggestedDate;
+      const times = new Set(
+        previous.alternatives
+          .filter(
+            (other, i) => i !== index && other.itineraryId === itineraryId && other.date === date,
+          )
+          .map((other) => other.time),
+      );
+      const selection = itineraryId
+        ? {
+            itineraryId,
+            date,
+            time:
+              alternative.time ||
+              (['09:00', '13:00', '05:00'].find((time) => !times.has(time)) ?? ''),
+          }
+        : emptyDeparture;
+      return {
+        ...previous,
+        alternatives: previous.alternatives.map((item, i) =>
+          i === index ? { ...item, ...selection } : item,
+        ),
+      };
+    });
+  }
   const update = (
     key:
       | 'minTemperature'
@@ -107,9 +144,8 @@ export function Planner() {
         alternatives: [
           ...previous.alternatives,
           {
-            ...previous.alternatives[previous.alternatives.length - 1],
+            ...emptyDeparture,
             id: `alternative-${next}`,
-            time: '13:00',
           },
         ],
       };
@@ -178,8 +214,14 @@ export function Planner() {
               >
                 <Panel
                   title="Alternativas de salida"
-                  subtitle="Evalúa una salida o compara dos o más opciones distintas."
-                  actions={<Badge>{draft.alternatives.length} alternativas</Badge>}
+                  subtitle="Si ya tienes una salida en mente, evalúala sola. Agrega otra para comparar un horario, fecha o itinerario distinto."
+                  actions={
+                    <Badge>
+                      {draft.alternatives.length === 1
+                        ? '1 salida'
+                        : `${draft.alternatives.length} alternativas`}
+                    </Badge>
+                  }
                 >
                   {draft.alternatives.map((a, index) => {
                     const itinerary = catalog.find((item) => item.id === a.itineraryId);
@@ -232,9 +274,7 @@ export function Planner() {
                               aria-invalid={routeInvalid}
                               aria-describedby={routeInvalid ? errorId : undefined}
                               value={a.itineraryId}
-                              onChange={(event) =>
-                                updateAlternative(index, { itineraryId: event.target.value })
-                              }
+                              onChange={(event) => selectItinerary(index, event.target.value)}
                             >
                               <option value="">Selecciona un itinerario</option>
                               {catalog.map((item) => (
@@ -250,6 +290,7 @@ export function Planner() {
                               aria-invalid={departureInvalid}
                               aria-describedby={departureInvalid ? errorId : undefined}
                               type="date"
+                              disabled={!itinerary}
                               min={localParts(availability.validFrom!).date}
                               max={localParts(availability.validTo!).date}
                               value={a.date}
@@ -258,18 +299,15 @@ export function Planner() {
                               }
                             />
                           </Field>
-                          <Field label="Hora de salida · Perú" htmlFor={`time-${a.id}`}>
-                            <input
-                              id={`time-${a.id}`}
-                              aria-invalid={departureInvalid}
-                              aria-describedby={departureInvalid ? errorId : undefined}
-                              type="time"
-                              value={a.time}
-                              onChange={(event) =>
-                                updateAlternative(index, { time: event.target.value })
-                              }
-                            />
-                          </Field>
+                          <TimeField
+                            id={`time-${a.id}`}
+                            label="Hora de salida · Perú"
+                            value={a.time}
+                            disabled={!itinerary}
+                            invalid={departureInvalid}
+                            describedBy={departureInvalid ? errorId : undefined}
+                            onChange={(time) => updateAlternative(index, { time })}
+                          />
                         </div>
                         <div className="alternative-info">
                           <span>
@@ -284,15 +322,20 @@ export function Planner() {
                               ? formatLimaDate(addMinutes(departure, itinerary.durationMinutes))
                               : 'Por configurar'}
                           </span>
-                          <span>Cobertura por verificar · Ejemplo ficticio</span>
+                          {itinerary && <span>Cobertura por verificar · Ejemplo ficticio</span>}
                         </div>
                         <div className="field-pair">
-                          <Field label="Recursos declarados" htmlFor={`resources-${a.id}`}>
+                          <Field
+                            label="Recursos declarados"
+                            htmlFor={`resources-${a.id}`}
+                            hint="Guía, equipo o transporte para esta salida."
+                          >
                             <select
                               id={`resources-${a.id}`}
                               aria-invalid={declarationInvalid}
                               aria-describedby={declarationInvalid ? errorId : undefined}
-                              value={a.resources}
+                              disabled={!itinerary}
+                              value={itinerary ? a.resources : ''}
                               onChange={(event) =>
                                 updateAlternative(index, {
                                   resources: event.target.value as Declaration,
@@ -302,12 +345,17 @@ export function Planner() {
                               <DeclarationOptions />
                             </select>
                           </Field>
-                          <Field label="Acceso declarado" htmlFor={`access-${a.id}`}>
+                          <Field
+                            label="Acceso declarado"
+                            htmlFor={`access-${a.id}`}
+                            hint="Permiso de ingreso y apertura del recorrido."
+                          >
                             <select
                               id={`access-${a.id}`}
                               aria-invalid={declarationInvalid}
                               aria-describedby={declarationInvalid ? errorId : undefined}
-                              value={a.access}
+                              disabled={!itinerary}
+                              value={itinerary ? a.access : ''}
                               onChange={(event) =>
                                 updateAlternative(index, {
                                   access: event.target.value as Declaration,
@@ -330,7 +378,9 @@ export function Planner() {
                   })}
                   <Button onClick={addAlternative} className="add-alternative">
                     <Plus size={17} aria-hidden="true" />
-                    Agregar alternativa
+                    {draft.alternatives.length === 1
+                      ? 'Comparar con otra salida'
+                      : 'Agregar alternativa'}
                   </Button>
                 </Panel>
               </motion.section>
@@ -346,13 +396,14 @@ export function Planner() {
               >
                 <Panel
                   title="Preferencias meteorológicas"
-                  subtitle="Opcionales y definidas por ti. No son estándares oficiales de seguridad."
+                  subtitle="El clima cambia por punto y hora. Puedes usar los mismos límites de preferencia para revisar cada etapa de todas tus salidas."
                 >
                   <div className="field-pair">
                     <Field
                       label="Temperatura mínima deseada · °C"
                       htmlFor="min-temperature"
                       error={action.errors.minTemperature}
+                      hint="Por ejemplo, 5 °C marca las etapas con una temperatura menor. Puedes dejarlo vacío."
                     >
                       <input
                         id="min-temperature"
@@ -367,6 +418,7 @@ export function Planner() {
                       label="Viento máximo deseado · km/h"
                       htmlFor="max-wind"
                       error={action.errors.maxWind}
+                      hint="Por ejemplo, 30 km/h marca las etapas con un viento mayor. Puedes dejarlo vacío."
                     >
                       <input
                         id="max-wind"
@@ -393,13 +445,14 @@ export function Planner() {
               >
                 <Panel
                   title="Restricciones de la operación"
-                  subtitle="Solo se consideran las condiciones declaradas. Lo desconocido no se asume disponible."
+                  subtitle="Aquí defines cuánto tiempo tienes y dentro de qué horario debe caber la salida completa."
                 >
                   <div className="field-pair">
                     <Field
                       label="Duración máxima disponible · h"
                       htmlFor="max-duration"
                       error={action.errors.maxDuration}
+                      hint="Empieza en 6 h. Ajusta el valor a tu salida o bórralo si no tienes un límite."
                     >
                       <input
                         id="max-duration"
@@ -412,32 +465,28 @@ export function Planner() {
                       />
                     </Field>
                     <div className="window-fields">
-                      <Field label="Horario habilitado · desde" htmlFor="allowed-start">
-                        <input
-                          id="allowed-start"
-                          aria-invalid={!!action.errors.allowedHours || undefined}
-                          aria-describedby={
-                            action.errors.allowedHours ? 'allowed-hours-error' : undefined
-                          }
-                          type="time"
-                          value={draft.allowedStart}
-                          onChange={(event) => update('allowedStart', event.target.value)}
-                        />
-                      </Field>
-                      <Field label="Hasta" htmlFor="allowed-end">
-                        <input
-                          id="allowed-end"
-                          aria-invalid={!!action.errors.allowedHours || undefined}
-                          aria-describedby={
-                            action.errors.allowedHours ? 'allowed-hours-error' : undefined
-                          }
-                          type="time"
-                          value={draft.allowedEnd}
-                          onChange={(event) => update('allowedEnd', event.target.value)}
-                        />
-                      </Field>
+                      <TimeField
+                        id="allowed-start"
+                        label="Horario habilitado · desde"
+                        value={draft.allowedStart}
+                        invalid={!!action.errors.allowedHours || undefined}
+                        describedBy={action.errors.allowedHours ? 'allowed-hours-error' : undefined}
+                        onChange={(time) => update('allowedStart', time)}
+                      />
+                      <TimeField
+                        id="allowed-end"
+                        label="Hasta"
+                        value={draft.allowedEnd}
+                        invalid={!!action.errors.allowedHours || undefined}
+                        describedBy={action.errors.allowedHours ? 'allowed-hours-error' : undefined}
+                        onChange={(time) => update('allowedEnd', time)}
+                      />
                     </div>
                   </div>
+                  <p className="muted">
+                    Ejemplo en hora de Perú: de 10:00 a 16:00. La salida y el fin del recorrido
+                    deben quedar dentro de ese horario.
+                  </p>
                   {action.errors.allowedHours && (
                     <p id="allowed-hours-error" role="alert" className="field-error">
                       {action.errors.allowedHours}
@@ -600,6 +649,9 @@ const declarationText: Record<Declaration, string> = {
 function DeclarationOptions() {
   return (
     <>
+      <option value="" disabled>
+        Selecciona un itinerario
+      </option>
       <option value="unknown">Desconocido / por confirmar</option>
       <option value="confirmed">Disponibilidad confirmada por operador</option>
       <option value="unavailable">No disponible, según operador</option>

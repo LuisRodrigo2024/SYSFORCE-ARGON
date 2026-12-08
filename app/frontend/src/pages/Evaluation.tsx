@@ -47,6 +47,7 @@ export function Evaluation() {
   const selected =
     response.alternatives.find((a) => a.id === selectedId) ?? response.alternatives[0];
   const selectedIndex = response.alternatives.indexOf(selected);
+  const comparing = response.alternatives.length > 1;
   const sampled = localParts(selected.stages[0].metadata.validAt);
   return (
     <div className="page operational-page evaluation-page">
@@ -89,8 +90,14 @@ export function Evaluation() {
       )}
       <section className="comparison-overview" aria-labelledby="comparison-overview-title">
         <div className="reading-section-heading">
-          <h2 id="comparison-overview-title">Alternativas comparadas</h2>
-          <p>Elige una alternativa para revisar sus etapas y restricciones.</p>
+          <h2 id="comparison-overview-title">
+            {comparing ? 'Alternativas comparadas' : 'Salida evaluada'}
+          </h2>
+          <p>
+            {comparing
+              ? 'Elige una alternativa para revisar sus etapas y restricciones.'
+              : 'Consulta las condiciones por etapa y revisa si la salida encaja en el horario declarado.'}
+          </p>
         </div>
         <div className="comparison-cards">
           {response.alternatives.map((a, index) => (
@@ -171,7 +178,7 @@ export function Evaluation() {
         <div className="criteria-grid">
           <Panel
             title="Preferencias meteorológicas"
-            subtitle="Criterios del operador, no estándares oficiales."
+            subtitle="Los mismos límites de preferencia se revisan en cada etapa, con el clima estimado para su punto y hora."
           >
             <dl className="compact-dl">
               <div>
@@ -197,7 +204,11 @@ export function Evaluation() {
             </dl>
           </Panel>
           <Panel
-            title={`Restricciones · Alternativa ${String.fromCharCode(65 + selectedIndex)}`}
+            title={
+              comparing
+                ? `Restricciones · Alternativa ${String.fromCharCode(65 + selectedIndex)}`
+                : 'Restricciones de la salida'
+            }
             subtitle={operationalLabels[selected.operational.state]}
           >
             <ul className="reason-list">
@@ -208,7 +219,11 @@ export function Evaluation() {
           </Panel>
         </div>
         <Panel
-          title={`Detalle por etapas · Alternativa ${String.fromCharCode(65 + selectedIndex)}`}
+          title={
+            comparing
+              ? `Detalle por etapas · Alternativa ${String.fromCharCode(65 + selectedIndex)}`
+              : 'Detalle por etapas'
+          }
           subtitle={`${selected.itineraryName} · Inicio ${formatLimaDate(selected.departureAt)} · Fin ${formatLimaDate(selected.finishAt)}`}
           actions={<Badge>{selected.stages.length} etapas</Badge>}
         >
