@@ -31,8 +31,13 @@ export function StageTable({ stages }: { stages: StageEvaluation[] }) {
                 <th scope="row">
                   {stage.name}
                   <small>
-                    + {formatDuration(stage.elapsedMinutes)} · celda sintética{' '}
-                    {stage.syntheticCell.row}, {stage.syntheticCell.column}
+                    + {formatDuration(stage.elapsedMinutes)}
+                    {stage.syntheticCell && (
+                      <>
+                        {' '}
+                        · celda de grilla {stage.syntheticCell.row}, {stage.syntheticCell.column}
+                      </>
+                    )}
                   </small>
                 </th>
                 <td>{formatLimaDate(stage.estimatedAt)}</td>

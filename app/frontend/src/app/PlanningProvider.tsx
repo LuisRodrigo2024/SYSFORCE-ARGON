@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { PlanningContext, type SavedEvaluation, type SessionData } from './planning-context';
 import type { PlanningDraft } from '../types/domain';
-import { productService } from '../services/product-service';
+import { productService, usesWeatherDemoApi } from '../services/product-service';
+import { firstDemoDeparture } from '../features/planning/demo-departure';
 import { serviceError } from '../services/errors';
 
 export function PlanningProvider({ children }: { children: ReactNode }) {
@@ -45,6 +46,9 @@ export function PlanningProvider({ children }: { children: ReactNode }) {
             ...a,
             itineraryId: a.itineraryId || catalog[0]?.id || '',
             date: a.date || availability.suggestedDate,
+            ...(!a.date && usesWeatherDemoApi && catalog[0]
+              ? firstDemoDeparture(availability, catalog[0].durationMinutes)
+              : null),
           })),
         }));
       })

@@ -1,20 +1,36 @@
 import { ActionLink, Button } from '../components/ui/primitives';
 import { TripCompanion } from '../features/trip/TripCompanion';
 import { useQuery } from '../hooks/use-query';
-import { createMockProvider } from '../mocks/mock-provider';
-import { demoServiceStatus } from '../mocks/weather-engine';
+import { productService, usesWeatherDemoApi } from '../services/product-service';
+import { ProductServiceFailure } from '../services/errors';
+import { firstDemoDeparture } from '../features/planning/demo-departure';
 
-const demo = createMockProvider();
-
-function loadExample(signal: AbortSignal) {
-  return demo.evaluate(
+async function loadExample(signal: AbortSignal) {
+  const [catalog, availability] = await Promise.all([
+    productService.getItineraries(signal),
+    productService.getAvailability(signal),
+  ]);
+  const itinerary =
+    catalog.find((route) => route.id === 'demo-ridge') ??
+    catalog.find((route) => route.coverage !== 'outside' && route.stages.length > 0);
+  const departure =
+    usesWeatherDemoApi && itinerary
+      ? firstDemoDeparture(availability, itinerary.durationMinutes)
+      : { date: availability.suggestedDate, time: '05:00' };
+  if (!itinerary || !departure) {
+    throw new ProductServiceFailure({
+      category: 'unavailable',
+      message: 'El backend aún no tiene una corrida de prueba vigente para esta ruta.',
+      retryable: true,
+    });
+  }
+  return productService.evaluate(
     {
       alternatives: [
         {
           id: 'companion-example',
-          itineraryId: 'demo-ridge',
-          date: demoServiceStatus.suggestedDate,
-          time: '05:00',
+          itineraryId: itinerary.id,
+          ...departure,
           resources: 'unknown',
           access: 'unknown',
         },
@@ -44,7 +60,7 @@ export function CompanionDemo() {
       {state.status === 'loading' && <p role="status">Cargando ruta de ejemplo…</p>}
       {state.status === 'error' && (
         <>
-          <p role="alert">No pudimos cargar la ruta de ejemplo.</p>
+          <p role="alert">{state.error.message}</p>
           <Button onClick={retry}>Reintentar</Button>
         </>
       )}

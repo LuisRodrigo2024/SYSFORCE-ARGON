@@ -3,7 +3,8 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowRight, Clock3, Droplet, MapPin, Search, Thermometer, Wind } from 'lucide-react';
 import { usePlanning } from '../app/planning-context';
 import { useQuery } from '../hooks/use-query';
-import { productService } from '../services/product-service';
+import { productService, usesWeatherDemoApi } from '../services/product-service';
+import { firstDemoDeparture } from '../features/planning/demo-departure';
 import {
   Field,
   Notice,
@@ -44,7 +45,7 @@ export function Explorer() {
   const [kind, setKind] = useState('all');
   const [stageId, setStageId] = useState('');
   const [date, setDate] = useState('');
-  const [time, setTime] = useState('09:00');
+  const [chosenTime, setTime] = useState('');
   const selectedId =
     params.get('itinerario') ?? (data.status === 'ready' ? data.catalog[0]?.id : '');
   const selected =
@@ -53,7 +54,13 @@ export function Explorer() {
     selected?.stages.find((stage) => stage.id === stageId) ?? selected?.stages[0];
   const stagePlace = selected && currentStage && getStagePlace(selected.id, currentStage.id);
   const currentIndex = selected?.stages.findIndex((stage) => stage.id === currentStage?.id) ?? -1;
-  const selectedDate = date || (data.status === 'ready' ? data.availability.suggestedDate : '');
+  const departure =
+    usesWeatherDemoApi && selected && data.status === 'ready'
+      ? firstDemoDeparture(data.availability, selected.durationMinutes)
+      : null;
+  const selectedDate =
+    date || departure?.date || (data.status === 'ready' ? data.availability.suggestedDate : '');
+  const time = chosenTime || departure?.time || '09:00';
   const loader = useCallback(
     (signal: AbortSignal) =>
       selected && currentStage && localToIso(selectedDate, time)

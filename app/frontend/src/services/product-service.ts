@@ -1,4 +1,5 @@
 import { createMockProvider } from '../mocks/mock-provider.ts';
+import { createWeatherDemoHttp } from './weather-demo-http.ts';
 import type {
   EvaluationRequest,
   EvaluationResponse,
@@ -23,5 +24,8 @@ export interface ProductService {
   getModelInformation(signal?: AbortSignal): Promise<ModelInformation>;
 }
 
-// Provider boundary: replace only after agreeing transport and mapping with backend.
-export const productService: ProductService = createMockProvider();
+const demoApiUrl = String(import.meta.env.VITE_ARGON_DEMO_API_URL ?? '').trim();
+export const usesWeatherDemoApi = Boolean(demoApiUrl);
+export const productService: ProductService = demoApiUrl
+  ? createWeatherDemoHttp(demoApiUrl)
+  : createMockProvider();
