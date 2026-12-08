@@ -4,6 +4,7 @@
 
 CREATE TABLE IF NOT EXISTS rutas_catalogo (
   id          BIGSERIAL PRIMARY KEY,
+  codigo      VARCHAR(40) UNIQUE,      -- agregado: id estable que usa el frontend
   nombre      VARCHAR(160) NOT NULL,
   descripcion TEXT,
   -- agregados a la propuesta original (los necesita el frontend)
@@ -17,6 +18,7 @@ COMMENT ON TABLE rutas_catalogo IS 'Recorridos de referencia compartidos. No alm
 CREATE TABLE IF NOT EXISTS puntos_ruta_catalogo (
   ruta_id              BIGINT NOT NULL REFERENCES rutas_catalogo(id) ON DELETE CASCADE,
   orden                INTEGER NOT NULL CHECK (orden > 0),
+  codigo               VARCHAR(40),     -- agregado: id estable de la etapa en el frontend
   nombre               VARCHAR(160),
   minutos_desde_salida INTEGER NOT NULL CHECK (minutos_desde_salida >= 0),
   latitud              DECIMAL(9,6) NOT NULL CHECK (latitud BETWEEN -90 AND 90),

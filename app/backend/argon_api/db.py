@@ -29,6 +29,7 @@ class RutaCatalogo(Base):
     """Recorridos de referencia compartidos. No guarda rutas personales."""
     __tablename__ = "rutas_catalogo"
     id = Column(BigId, primary_key=True, autoincrement=True)
+    codigo = Column(String(40), unique=True)   # AGREGADO: id estable que usa el frontend (fotos, panoramas)
     nombre = Column(String(160), nullable=False)
     descripcion = Column(Text)
     # Agregados a la propuesta de Joel: el frontend los necesita (kind, durationMinutes, source).
@@ -46,6 +47,7 @@ class PuntoRutaCatalogo(Base):
     __tablename__ = "puntos_ruta_catalogo"
     ruta_id = Column(BigId, ForeignKey("rutas_catalogo.id", ondelete="CASCADE"), nullable=False)
     orden = Column(Integer, nullable=False)
+    codigo = Column(String(40))                # AGREGADO: id estable de la etapa en el frontend
     nombre = Column(String(160))
     minutos_desde_salida = Column(Integer, nullable=False)
     latitud = Column(Numeric(9, 6), nullable=False)
@@ -111,6 +113,12 @@ SessionLocal = sessionmaker(bind=engine, expire_on_commit=False)
 
 
 def init_db():
+    from sqlalchemy import inspect
+    insp = inspect(engine)
+    if insp.has_table("rutas_catalogo") and "codigo" not in {c["name"] for c in insp.get_columns("rutas_catalogo")}:
+        # Catálogo de una versión anterior: es semilla estática, se recrea.
+        PuntoRutaCatalogo.__table__.drop(engine)
+        RutaCatalogo.__table__.drop(engine)
     Base.metadata.create_all(engine)
     from .catalog_seed import seed_catalog   # import tardío para evitar ciclos
     with SessionLocal() as s:

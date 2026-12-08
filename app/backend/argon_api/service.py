@@ -49,11 +49,11 @@ def _source(version: str | None) -> str:
 # ---------------------------------------------------------------------------
 # OP01 · Catálogo
 # ---------------------------------------------------------------------------
-def _stage(ruta_id: int, p) -> dict:
+def _stage(ruta_key: str, p) -> dict:
     lat, lon = float(p.latitud), float(p.longitud)
     cell = nearest_cell(lat, lon)
     return {
-        "id": f"{ruta_id}-{p.orden}",
+        "id": p.codigo or f"{ruta_key}-{p.orden}",
         "name": p.nombre or f"Punto {p.orden}",
         "elapsedMinutes": int(p.minutos_desde_salida),
         "coordinates": {"latitude": lat, "longitude": lon},
@@ -67,11 +67,12 @@ def _stage(ruta_id: int, p) -> dict:
 
 
 def _itinerary(r: RutaCatalogo) -> dict:
-    stages = [_stage(r.id, p) for p in r.puntos]
+    key = r.codigo or str(r.id)
+    stages = [_stage(key, p) for p in r.puntos]
     outside = any(s["cell"] is None for s in stages)
     official = load_geometry().is_official
     return {
-        "id": str(r.id), "name": r.nombre, "description": r.descripcion or "",
+        "id": key, "name": r.nombre, "description": r.descripcion or "",
         "durationMinutes": int(r.duracion_minutos),
         "kind": r.tipo,
         # verified solo si el dominio es oficial Y la ruta fue revisada; si no, pending.
@@ -90,7 +91,9 @@ def list_itineraries() -> list[dict]:
 
 def get_itinerary(itinerary_id: str) -> dict:
     with SessionLocal() as s:
-        r = s.get(RutaCatalogo, int(itinerary_id)) if str(itinerary_id).isdigit() else None
+        r = s.query(RutaCatalogo).filter(RutaCatalogo.codigo == str(itinerary_id)).first()
+        if r is None and str(itinerary_id).isdigit():
+            r = s.get(RutaCatalogo, int(itinerary_id))
         if r is None:
             raise ArgonError("ROUTE_NOT_FOUND", "El itinerario no existe en el catálogo.")
         if len(r.puntos) < 2:
