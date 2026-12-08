@@ -37,16 +37,17 @@ export function TripCompanion({
     return () => URL.revokeObjectURL(image.url);
   }, [image]);
 
-  async function generate() {
+  async function generate(background: File | null) {
     setBusy(true);
-    setStatus('');
+    setImage(null);
+    setStatus(background ? 'Aplicando la foto de fondo…' : 'Preparando la imagen…');
     try {
-      const blob = await createTripImage(trip, photo, isDemo);
+      const blob = await createTripImage(trip, background, isDemo);
       const file = new File([blob], 'argon-ruta-planificada.png', { type: 'image/png' });
       setImage({ file, url: URL.createObjectURL(file) });
       setStatus('Imagen lista para compartir.');
     } catch {
-      setStatus('No se pudo preparar la imagen. Prueba con otra foto o genérala sin foto.');
+      setStatus('No se pudo preparar la imagen. Puedes reintentar, elegir otra foto o quitarla.');
     } finally {
       setBusy(false);
     }
@@ -112,7 +113,7 @@ export function TripCompanion({
             type="button"
             onClick={() => {
               setPhase('finished');
-              void generate();
+              void generate(null);
             }}
           >
             Finalizar recorrido
@@ -135,17 +136,15 @@ export function TripCompanion({
               capture="environment"
               disabled={busy}
               onChange={(event) => {
-                const file = event.target.files?.[0] ?? null;
-                if (file && file.size > 25 * 1024 * 1024) {
+                const file = event.target.files?.[0];
+                if (!file) return;
+                if (file.size > 25 * 1024 * 1024) {
                   event.target.value = '';
-                  setPhoto(null);
-                  setImage(null);
                   setStatus('Elige una foto de hasta 25 MB.');
                   return;
                 }
                 setPhoto(file);
-                setImage(null);
-                setStatus('');
+                void generate(file);
               }}
             />
           </label>
@@ -157,21 +156,17 @@ export function TripCompanion({
               onClick={() => {
                 setPhoto(null);
                 if (photoInput.current) photoInput.current.value = '';
-                setImage(null);
-                setStatus('');
+                void generate(null);
               }}
             >
               Quitar foto
             </button>
           )}
-          <button
-            className="button button-primary"
-            type="button"
-            disabled={busy}
-            onClick={() => void generate()}
-          >
-            {busy ? 'Generando imagen…' : 'Generar imagen'}
-          </button>
+          {!image && !busy && (
+            <button className="button button-primary" type="button" onClick={() => void generate(photo)}>
+              Reintentar imagen
+            </button>
+          )}
           {image && (
             <div className="trip-image-result">
               <img src={image.url} alt={`Imagen para compartir de ${trip.itineraryName}`} />
