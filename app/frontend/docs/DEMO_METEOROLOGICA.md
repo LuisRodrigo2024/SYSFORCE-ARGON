@@ -1,7 +1,7 @@
 # Conectar la demo de ARGON a FastAPI
 
-1. Despliega el backend de ARGON con `ARGON_ENGINE=mock` y `ARGON_MODE=demo`.
-   El Blueprint del repositorio está en `render.yaml`. Configura
+1. En Render, selecciona la rama `integration/argon-demo` y despliega el backend
+   con `ARGON_ENGINE=mock` usando el Blueprint `render.yaml`. Configura
    `ARGON_CORS_ORIGINS=https://argon-sysforce-demo.vercel.app` en el backend.
 2. Comprueba que `GET /api/salud` responde y que `GET /api/disponibilidad` entrega
    `state: available` e `isDemo: true`. La demo necesita una corrida vigente.

@@ -71,7 +71,7 @@ def _fetch_chunk(lats, lons, past_hours, forecast_hours, start_date=None, end_da
 
 
 def get_gfs_forecast(forecast_hours=48, past_hours=2, start_date=None, end_date=None,
-                     chunk=50, cache_path=None, cache_max_age_h=1.0):
+                     chunk=16, cache_path=None, cache_max_age_h=1.0):
     """
     Devuelve (X, times):
       X     : np.ndarray float32 (H, 17, 13, 4) con RH (%), T (K), U, V (m/s)
@@ -79,6 +79,7 @@ def get_gfs_forecast(forecast_hours=48, past_hours=2, start_date=None, end_date=
 
     forecast_hours : horas hacia adelante desde ahora (máx. ~384).
     past_hours     : horas pasadas incluidas (2 = suficiente para la ventana t-2, t-1, t).
+    chunk          : ubicaciones GFS por solicitud (16 por defecto).
     start_date, end_date : 'YYYY-MM-DD'. Si se dan, descarga esas fechas PASADAS en vez del
                      pronóstico actual (p. ej. para comparar en tu producto). Solo para el producto.
     cache_path     : si se da (p. ej. 'gfs_cache.npz'), reusa la descarga si tiene menos de cache_max_age_h horas.
