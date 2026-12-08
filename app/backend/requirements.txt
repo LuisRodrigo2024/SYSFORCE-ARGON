@@ -1,0 +1,10 @@
+fastapi>=0.115
+uvicorn[standard]>=0.30
+pydantic>=2.6
+sqlalchemy>=2.0
+numpy>=1.24
+requests>=2.31
+# PostgreSQL (Supabase/Render): descomentar si se usa ARGON_DATABASE_URL=postgresql+psycopg://...
+# psycopg[binary]>=3.1
+# Modelo real (ARGON_ENGINE=torch):
+# torch>=2.1

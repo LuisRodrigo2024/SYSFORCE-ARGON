@@ -18,3 +18,8 @@ venv/
 # Claves y entorno
 .env
 kaggle.json
+
+# Backend: base local y archivos de pronóstico generados
+app/backend/data/
+# Artefactos del modelo que sí deben subirse (pesos, estadísticas y static.npz para el producto)
+!models/*.npz
