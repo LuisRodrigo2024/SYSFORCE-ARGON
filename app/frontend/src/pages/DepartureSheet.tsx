@@ -12,6 +12,7 @@ import {
   Value,
 } from '../components/ui/Operational';
 import { StageTable } from '../components/weather/StageTable';
+import { TripCompanion } from '../features/trip/TripCompanion';
 import { formatDuration, formatLimaDate } from '../lib/format';
 import { preferenceLabels, operationalLabels } from '../config/weather';
 import '../styles/departure-document.css';
@@ -236,6 +237,7 @@ export function DepartureSheet() {
           </div>
         </article>
       </ReadingTransition>
+      {!outdated && <TripCompanion key={JSON.stringify([response.id, selected.id])} trip={selected} isDemo={response.isDemo} />}
       <div className="sheet-screen-controls departure-screen-footer">
         <details className="sheet-copy-panel" ref={copyPanel}>
           <summary>Ver resumen para copiar</summary>
