@@ -1,5 +1,4 @@
 import { ArrowRight, Cpu } from 'lucide-react';
-import { Link } from 'react-router-dom';
 
 export function ResolutionStory() {
   return (
@@ -15,9 +14,6 @@ export function ResolutionStory() {
           El modelo transforma la grilla GFS en información de mayor resolución espacial para
           analizar cada etapa del recorrido.
         </p>
-        <Link to="/laboratorio" className="text-link">
-          Conocer el modelo <ArrowRight size={17} aria-hidden="true" />
-        </Link>
       </div>
       <div className="resolution-visual">
         <div className="resolution-flow">

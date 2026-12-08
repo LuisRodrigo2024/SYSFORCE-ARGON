@@ -1,7 +1,7 @@
 import { LayoutGroup, motion, useReducedMotion } from 'motion/react';
 import { useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowUpRight, CircleHelp, ClipboardList, Menu, Mountain, Scale, X } from 'lucide-react';
+import { CircleHelp, ClipboardList, Menu, Mountain, Scale, X } from 'lucide-react';
 import { mainNavigation, screenInfo } from '../../config/navigation';
 import { ArgonMark } from '../ui/ArgonMark';
 import { GuideTour } from './GuideTour';
@@ -155,9 +155,6 @@ export function AppLayout() {
           <span>
             ARGON <span className="footer-divider">/</span> Perspectiva para cada etapa.
           </span>
-          <Link to="/laboratorio">
-            Acerca del modelo <ArrowUpRight size={13} aria-hidden="true" />
-          </Link>
           <button
             type="button"
             className="guide-reopen"

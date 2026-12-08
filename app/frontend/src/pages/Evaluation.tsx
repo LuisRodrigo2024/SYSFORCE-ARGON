@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, FlaskConical, PencilLine, RotateCcw } from 'lucide-react';
+import { Check, PencilLine, RotateCcw } from 'lucide-react';
 import { usePlanning } from '../app/planning-context';
 import { useEvaluationAction } from '../hooks/use-evaluation-action';
 import { ActionLink, Badge, Button } from '../components/ui/primitives';
@@ -17,7 +17,6 @@ import { StageTable } from '../components/weather/StageTable';
 import { EvolutionChart } from '../components/weather/EvolutionChart';
 import { dataLabels, operationalLabels, preferenceLabels } from '../config/weather';
 import { formatDuration, formatLimaDate } from '../lib/format';
-import { localParts } from '../lib/time';
 
 export function Evaluation() {
   const { evaluation, selectedId, setSelectedId, draft } = usePlanning();
@@ -48,7 +47,6 @@ export function Evaluation() {
     response.alternatives.find((a) => a.id === selectedId) ?? response.alternatives[0];
   const selectedIndex = response.alternatives.indexOf(selected);
   const comparing = response.alternatives.length > 1;
-  const sampled = localParts(selected.stages[0].metadata.validAt);
   return (
     <div className="page operational-page evaluation-page">
       <PageHeading
@@ -277,10 +275,6 @@ export function Evaluation() {
         expresa probabilidad de seguridad.
       </Notice>
       <div className="bottom-actions">
-        <ActionLink to={`/laboratorio?fecha=${sampled.date}&hora=${sampled.time}`} secondary>
-          <FlaskConical size={16} aria-hidden="true" />
-          Revisar grillas del modelo
-        </ActionLink>
         <ActionLink to="/ficha">Preparar ficha de salida</ActionLink>
       </div>
     </div>

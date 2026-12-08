@@ -7,7 +7,6 @@ import { screenInfo } from '../config/navigation';
 import { PlanningProvider } from './PlanningProvider';
 import { Planner } from '../pages/Planner';
 import { Evaluation } from '../pages/Evaluation';
-import { Laboratory } from '../pages/Laboratory';
 import { Explorer } from '../pages/Explorer';
 import { DepartureSheet } from '../pages/DepartureSheet';
 function RouteEffects() {
@@ -31,7 +30,7 @@ export function App() {
             <Route index element={<OperationsCenter />} />
             <Route path="/planificar" element={<Planner />} />
             <Route path="/comparar" element={<Evaluation />} />
-            <Route path="/laboratorio" element={<Laboratory />} />
+            {/* Ruta /laboratorio oculta temporalmente del frontend; conservar src/pages/Laboratory.tsx */}
             <Route path="/explorar" element={<Explorer />} />
             <Route path="/ficha" element={<DepartureSheet />} />
             <Route path="*" element={<NotFound />} />
