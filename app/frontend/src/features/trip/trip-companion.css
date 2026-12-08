@@ -25,6 +25,12 @@
 .trip-companion-alert ul {
   padding-inline-start: 1.25rem;
 }
+.trip-alert-audio {
+  margin-top: 0.75rem;
+}
+.trip-alert-audio p:not(:empty) {
+  margin-top: 0.4rem;
+}
 .trip-photo-actions {
   display: flex;
   flex-wrap: wrap;

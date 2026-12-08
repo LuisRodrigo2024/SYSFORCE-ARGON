@@ -8,6 +8,7 @@ import {
   type PhotoFrame,
 } from './trip-weather';
 import './trip-companion.css';
+import { DemoAlertAudio } from './DemoAlertAudio';
 
 export function TripCompanion({
   trip,
@@ -164,6 +165,7 @@ export function TripCompanion({
                       <li key={change}>{change}</li>
                     ))}
                   </ul>
+                  <DemoAlertAudio />
                 </div>
               ) : (
                 <p>
