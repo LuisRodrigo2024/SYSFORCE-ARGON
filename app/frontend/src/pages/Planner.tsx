@@ -532,6 +532,7 @@ export function Planner() {
                 <button
                   type="submit"
                   className="button button-primary evaluate-button"
+                  data-guide-target="evaluate-plan"
                   disabled={action.loading}
                 >
                   <AnimatePresence initial={false}>
@@ -578,6 +579,7 @@ export function Planner() {
               <button
                 type="button"
                 className="button button-primary"
+                data-guide-target={`planner-next-${view.step}`}
                 onClick={() => goTo(view.step + 1)}
               >
                 {view.step === 2 ? 'Revisar evaluación' : 'Continuar'}{' '}

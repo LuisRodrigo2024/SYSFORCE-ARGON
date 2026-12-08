@@ -1,9 +1,10 @@
 import { LayoutGroup, motion, useReducedMotion } from 'motion/react';
 import { useState } from 'react';
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { ArrowUpRight, ClipboardList, Menu, Mountain, Scale, X } from 'lucide-react';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { ArrowUpRight, CircleHelp, ClipboardList, Menu, Mountain, Scale, X } from 'lucide-react';
 import { mainNavigation, screenInfo } from '../../config/navigation';
 import { ArgonMark } from '../ui/ArgonMark';
+import { GuideTour } from './GuideTour';
 
 const navigation = [
   ...mainNavigation,
@@ -11,12 +12,41 @@ const navigation = [
   { path: '/ficha', label: 'Ficha de salida', icon: ClipboardList },
 ];
 
+const storageKey = 'argon-guide-v1-seen';
+
+function hasSeenGuide() {
+  try {
+    return localStorage.getItem(storageKey) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function markGuideSeen() {
+  try {
+    localStorage.setItem(storageKey, '1');
+  } catch {
+    // La guía también se puede cerrar si el navegador bloquea el almacenamiento.
+  }
+}
+
 export function AppLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
+  const [guideOpen, setGuideOpen] = useState(() => location.pathname === '/' && !hasSeenGuide());
   const reducedMotion = useReducedMotion();
+  function closeGuide(skipped: boolean) {
+    markGuideSeen();
+    setGuideOpen(false);
+    if (skipped) {
+      requestAnimationFrame(() => {
+        document.getElementById('main-content')?.focus({ preventScroll: true });
+      });
+    }
+  }
   return (
-    <div className="app-shell">
+    <div className={`app-shell${guideOpen ? ' guide-active' : ''}`}>
       <a className="skip-link" href="#main-content">
         Saltar al contenido
       </a>
@@ -128,9 +158,21 @@ export function AppLayout() {
           <Link to="/laboratorio">
             Acerca del modelo <ArrowUpRight size={13} aria-hidden="true" />
           </Link>
+          <button
+            type="button"
+            className="guide-reopen"
+            onClick={() => {
+              setMenuOpen(false);
+              if (location.pathname !== '/') navigate('/');
+              setGuideOpen(true);
+            }}
+          >
+            <CircleHelp size={16} aria-hidden="true" /> Ver guía
+          </button>
           <span>Hora de Perú · America/Lima</span>
         </footer>
       </div>
+      {guideOpen && <GuideTour onClose={closeGuide} />}
     </div>
   );
 }

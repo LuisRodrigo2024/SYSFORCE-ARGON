@@ -106,13 +106,14 @@ export function Explorer() {
             </Field>
             <p className="muted">{filtered.length} itinerarios encontrados</p>
           </Panel>
-          <div className="catalog-options">
+          <div className="catalog-options" data-guide-target="choose-itinerary">
             {filtered.map((item) => (
               <button
                 type="button"
                 key={item.id}
                 className={`catalog-option ${item.id === selectedId ? 'selected' : ''}`}
                 aria-pressed={item.id === selectedId}
+                data-guide-choice={item.name}
                 onClick={() => {
                   setParams({ itinerario: item.id }, { replace: true });
                 }}
@@ -156,6 +157,7 @@ export function Explorer() {
                   <button
                     type="button"
                     className="button button-primary"
+                    data-guide-target="plan-itinerary"
                     onClick={() => {
                       planItinerary(selected.id);
                       navigate('/planificar');
