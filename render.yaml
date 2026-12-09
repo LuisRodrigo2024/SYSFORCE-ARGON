@@ -1,4 +1,6 @@
-# Blueprint de Render para el backend de ARGON (Dashboard → New → Blueprint → este repositorio).
+# Blueprint de Render para el backend de ARGON.
+# El modo seguro por defecto es mock. El motor real se habilita solo tras validar
+# los artefactos privados y la memoria del servicio.
 services:
   - type: web
     name: argon-api
@@ -7,14 +9,19 @@ services:
     rootDir: .
     buildCommand: >-
       pip install -r app/backend/requirements.txt &&
-      if [ "$ARGON_ENGINE" = "torch" ]; then pip install torch --index-url https://download.pytorch.org/whl/cpu; fi
+      if [ "$ARGON_ENGINE" = "torch" ]; then
+      pip install torch --index-url https://download.pytorch.org/whl/cpu &&
+      pip install "pandas>=2.0" "scipy>=1.10";
+      fi
     startCommand: cd app/backend && uvicorn argon_api.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /api/salud
     envVars:
       - key: PYTHON_VERSION
         value: "3.11.9"
       - key: ARGON_ENGINE
-        value: mock            # cambiar a torch cuando models/modelo.pt y modelo_stats.npz estén en el repo
+        value: mock
+      - key: ARGON_STATIC_NPZ
+        value: data/static.npz
       - key: ARGON_ADMIN_TOKEN
         generateValue: true
       - key: ARGON_CORS_ORIGINS
