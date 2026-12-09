@@ -10,14 +10,34 @@ ejemplo t+1 al final del horizonte del pronóstico), se repite t, igual que al g
 submission.
 """
 from pathlib import Path
+import io
+import os
 import sys
+import urllib.request
 
 import numpy as np
 
 VERSION = "argon-ensamble-fisico-v2-ancho"
 
 
+# Si ARGON_MOTOR_URL está definida (por ejemplo https://usuario-argon-motor.hf.space), la predicción la hace
+# el motor desplegado en Hugging Face Spaces con estos mismos archivos; el backend no necesita torch.
+MOTOR = os.environ.get("ARGON_MOTOR_URL", "").rstrip("/")
+BLOQUE = 48                              # horas por petición al motor
+
+
+def _remoto(url, Xw, times):
+    buf = io.BytesIO()
+    np.savez_compressed(buf, Xw=np.asarray(Xw, np.float32), times=np.asarray(times).astype(str))
+    req = urllib.request.Request(url + "/predecir", data=buf.getvalue(), method="POST",
+                                 headers={"Content-Type": "application/octet-stream"})
+    with urllib.request.urlopen(req, timeout=600) as r:
+        return np.load(io.BytesIO(r.read()))["Y"]
+
+
 def cargar(static: dict, carpeta: Path):
+    if MOTOR:
+        return {"remoto": MOTOR}
     carpeta = Path(carpeta)
     if str(carpeta) not in sys.path:
         sys.path.insert(0, str(carpeta))
@@ -28,6 +48,13 @@ def cargar(static: dict, carpeta: Path):
 def predecir(estado, Xw: np.ndarray, times: np.ndarray) -> np.ndarray:
     """Xw: (N,3,17,13,4) = [t-2, t-1, t] en el formato de test.npz; times: (N,) 'YYYYMMDDHH' UTC de t.
     Devuelve (N,70,35,4): RH %, T K, U y V m/s, fila 0 = sur."""
+    if "remoto" in estado:
+        # bloques de 48 horas con 2 ventanas extra al final: las U-Net ven t+1 y t+2 también en el borde del bloque
+        partes = []
+        for i in range(0, len(Xw), BLOQUE):
+            fin = min(len(Xw), i + BLOQUE + 2)
+            partes.append(_remoto(estado["remoto"], Xw[i:fin], np.asarray(times)[i:fin])[:min(BLOQUE, len(Xw) - i)])
+        return np.concatenate(partes).astype(np.float32)
     predictor, sm = estado["predictor"], estado["sm"]
     Xw = np.asarray(Xw, np.float32)
     marcas_t = np.asarray(times).astype(str)
