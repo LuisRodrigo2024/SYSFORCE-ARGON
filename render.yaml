@@ -5,7 +5,7 @@ services:
   - type: web
     name: argon-api
     runtime: python
-    plan: free
+    plan: free # Solo para mock; medir recursos antes de habilitar el modelo real.
     rootDir: .
     buildCommand: >-
       pip install -r app/backend/requirements.txt &&
@@ -20,8 +20,6 @@ services:
         value: "3.11.9"
       - key: ARGON_ENGINE
         value: mock
-      - key: ARGON_STATIC_NPZ
-        value: data/static.npz
       - key: ARGON_ADMIN_TOKEN
         generateValue: true
       - key: ARGON_CORS_ORIGINS
