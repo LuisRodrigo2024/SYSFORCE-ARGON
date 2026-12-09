@@ -1,93 +1,100 @@
 {
-  "elegido": "argon-ensamble-fisico-v1-sesgo",
+  "elegido": "argon-ensamble-fisico-v2-ancho",
   "miembros": [
-    "miembro_1_cnn_fisica",
-    "miembro_2_cnn_fisica",
-    "miembro_3_cnn_fisica",
-    "miembro_4_cnn_fisica",
-    "miembro_5_unet_fisica",
-    "miembro_6_unet_fisica",
-    "miembro_7_unet_fisica"
+    "miembro_1_cnn_fisica_ancho",
+    "miembro_2_cnn_fisica_ancho",
+    "miembro_3_cnn_fisica_ancho",
+    "miembro_4_cnn_fisica_ancho",
+    "miembro_5_unet_fisica_ancho",
+    "miembro_6_unet_fisica_ancho",
+    "miembro_7_unet_fisica_ancho"
   ],
   "pesos_miembros": [
     [
-      0.14285714285714285,
-      0.14285714285714285,
-      0.14285714285714285,
-      0.14285714285714285
+      1.0,
+      1.0,
+      1.0,
+      1.0
     ],
     [
-      0.14285714285714285,
-      0.14285714285714285,
-      0.14285714285714285,
-      0.14285714285714285
+      1.0,
+      1.0,
+      1.0,
+      1.0
     ],
     [
-      0.14285714285714285,
-      0.14285714285714285,
-      0.14285714285714285,
-      0.14285714285714285
+      1.0,
+      1.0,
+      1.0,
+      1.0
     ],
     [
-      0.14285714285714285,
-      0.14285714285714285,
-      0.14285714285714285,
-      0.14285714285714285
+      1.0,
+      1.0,
+      1.0,
+      1.0
     ],
     [
-      0.14285714285714285,
-      0.14285714285714285,
-      0.14285714285714285,
-      0.14285714285714285
+      1.0,
+      1.0,
+      1.0,
+      1.0
     ],
     [
-      0.14285714285714285,
-      0.14285714285714285,
-      0.14285714285714285,
-      0.14285714285714285
+      1.0,
+      1.0,
+      1.0,
+      1.0
     ],
     [
-      0.14285714285714285,
-      0.14285714285714285,
-      0.14285714285714285,
-      0.14285714285714285
+      1.0,
+      1.0,
+      1.0,
+      1.0
     ]
-  ],
-  "contrato": "Predictor(models, static).predict(X, times): X (N,17,13,4) GFS horario consecutivo; times 'YYYYMMDDHH' UTC -> (N,70,35,4), fila 0 = sur",
-  "pesos_por_variable": "RH, T, U, V",
-  "miembros_origen": [
-    {
-      "base": "cnn_fisica_02",
-      "config": "vida_30_clim_todo"
-    },
-    {
-      "base": "cnn_fisica_02",
-      "config": "vida_60_clim_todo"
-    },
-    {
-      "base": "cnn_fisica_02",
-      "config": "vida_no_clim_30d"
-    },
-    {
-      "base": "cnn_fisica_02",
-      "config": "vida_no_clim_todo"
-    },
-    {
-      "base": "unet_fisica_03",
-      "config": "vida_30_clim_30d"
-    },
-    {
-      "base": "unet_fisica_03",
-      "config": "vida_60_clim_30d"
-    },
-    {
-      "base": "unet_fisica_03",
-      "config": "vida_no_clim_todo"
-    }
   ],
   "correccion_sesgo": {
     "archivo": "sesgo.npy",
     "beta": 0.25,
     "descripcion": "0,25 x error medio (predicción - WRF) por celda y hora UTC del ensamble entrenado hasta el 14 de junio y evaluado del 16 al 30 de junio; se resta a la predicción. Horas intermedias interpoladas."
-  }
+  },
+  "pesos_por_variable": "RH, T, U, V",
+  "miembros_origen": [
+    {
+      "base": "cnn_fisica_02",
+      "config": "vida_30_clim_todo",
+      "ancho": 192
+    },
+    {
+      "base": "cnn_fisica_02",
+      "config": "vida_60_clim_todo",
+      "ancho": 192
+    },
+    {
+      "base": "cnn_fisica_02",
+      "config": "vida_no_clim_30d",
+      "ancho": 192
+    },
+    {
+      "base": "cnn_fisica_02",
+      "config": "vida_no_clim_todo",
+      "ancho": 192
+    },
+    {
+      "base": "unet_fisica_03",
+      "config": "vida_30_clim_30d",
+      "ancho": 96
+    },
+    {
+      "base": "unet_fisica_03",
+      "config": "vida_60_clim_30d",
+      "ancho": 96
+    },
+    {
+      "base": "unet_fisica_03",
+      "config": "vida_no_clim_todo",
+      "ancho": 96
+    }
+  ],
+  "contrato": "Predictor(models, static).predict(X, times): X (N,17,13,4) GFS horario consecutivo; times 'YYYYMMDDHH' UTC -> (N,70,35,4), fila 0 = sur"
 }

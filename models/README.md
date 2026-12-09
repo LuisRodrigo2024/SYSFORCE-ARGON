@@ -1,15 +1,15 @@
 # models/
 
-Pesos del modelo final de Kaggle: los mismos que generaron la submission elegida (score público **0,50501**) y los que carga el producto.
+Pesos del modelo final de Kaggle: los mismos que generaron la submission elegida (score público **0,50766**) y los que carga el producto.
 
-**Modelo.** Ensamble `argon-ensamble-fisico-v1-sesgo` de 7 miembros, cada uno con 4 semillas (28 redes, 66 millones de parámetros, 260 MB):
+**Modelo.** Ensamble `argon-ensamble-fisico-v2-ancho` de 7 miembros, cada uno con 4 semillas (28 redes, 137 millones de parámetros, 530 MB):
 
 | Miembros | Arquitectura | Forma de datos (vida media · línea base) |
 |---|---|---|
-| 1 a 4 | CNN con capa física (ancho 128) | 30 días · todo el periodo; 60 días · todo; sin peso · últimos 30 días; sin peso · todo |
-| 5 a 7 | U-Net con capa física (ancho 64) | 30 días · últimos 30 días; 60 días · últimos 30 días; sin peso · todo |
+| 1 a 4 | CNN con capa física (ancho 192) | 30 días · todo el periodo; 60 días · todo; sin peso · últimos 30 días; sin peso · todo |
+| 5 a 7 | U-Net con capa física (ancho 96) | 30 días · últimos 30 días; 60 días · últimos 30 días; sin peso · todo |
 
-Los siete pesan lo mismo en las cuatro variables (`pesos_miembros` en `config.json`). A la predicción se le resta una corrección de sesgo (`sesgo.npy`): 0,25 veces el error medio por celda y hora UTC que tuvo el mismo ensamble, entrenado hasta el 14 de junio, del 16 al 30 de junio. Sin esa corrección el score público es 0,50250.
+Los siete pesan lo mismo en las cuatro variables (`pesos_miembros` en `config.json`). A la predicción se le resta una corrección de sesgo (`sesgo.npy`): 0,25 veces el error medio por celda y hora UTC que tuvo el mismo ensamble, entrenado hasta el 14 de junio, del 16 al 30 de junio. Antes de ensanchar las redes (CNN 128, U-Net 64), el mismo ensamble con la corrección sacaba 0,50501 y sin ella 0,50250.
 
 **Archivos**
 

@@ -1,12 +1,12 @@
 {
-  "nombre": "argon-ensamble-fisico-v1-sesgo",
+  "nombre": "argon-ensamble-fisico-v2-ancho",
   "semillas": [
     0,
     1,
     2,
     3
   ],
-  "nota": "Hiperparámetros elegidos en los notebooks 02 (CNN con capa física) y 03 (U-Net con capa física); forma de datos (vida_media_dias, clim_reciente_dias) y pesos elegidos en el 04 y el 05.",
+  "nota": "Hiperparámetros elegidos en los notebooks 02 (CNN con capa física) y 03 (U-Net con capa física); forma de datos (vida_media_dias, clim_reciente_dias) elegida en el 04 y el 05; ancho aumentado (CNN 128 -> 192, U-Net 64 -> 96) en capacidad.py, que mejoró junio de 0,4905 a 0,4941.",
   "miembros": [
     {
       "modelo": "cnn_fisica",
@@ -14,7 +14,7 @@
         "canales": "dem_relieve_pendientes",
         "hora": true,
         "ventana": "actual",
-        "ancho": 128,
+        "ancho": 192,
         "lr": 0.0042438884410191694,
         "weight_decay": 1.7929714978889167e-05,
         "epocas": 25,
@@ -24,10 +24,10 @@
         "clim_reciente_dias": null
       },
       "pesos": [
-        0.14285714285714285,
-        0.14285714285714285,
-        0.14285714285714285,
-        0.14285714285714285
+        1.0,
+        1.0,
+        1.0,
+        1.0
       ],
       "origen": {
         "base": "cnn_fisica_02",
@@ -40,7 +40,7 @@
         "canales": "dem_relieve_pendientes",
         "hora": true,
         "ventana": "actual",
-        "ancho": 128,
+        "ancho": 192,
         "lr": 0.0042438884410191694,
         "weight_decay": 1.7929714978889167e-05,
         "epocas": 25,
@@ -50,10 +50,10 @@
         "clim_reciente_dias": null
       },
       "pesos": [
-        0.14285714285714285,
-        0.14285714285714285,
-        0.14285714285714285,
-        0.14285714285714285
+        1.0,
+        1.0,
+        1.0,
+        1.0
       ],
       "origen": {
         "base": "cnn_fisica_02",
@@ -66,7 +66,7 @@
         "canales": "dem_relieve_pendientes",
         "hora": true,
         "ventana": "actual",
-        "ancho": 128,
+        "ancho": 192,
         "lr": 0.0042438884410191694,
         "weight_decay": 1.7929714978889167e-05,
         "epocas": 25,
@@ -76,10 +76,10 @@
         "clim_reciente_dias": 30
       },
       "pesos": [
-        0.14285714285714285,
-        0.14285714285714285,
-        0.14285714285714285,
-        0.14285714285714285
+        1.0,
+        1.0,
+        1.0,
+        1.0
       ],
       "origen": {
         "base": "cnn_fisica_02",
@@ -92,7 +92,7 @@
         "canales": "dem_relieve_pendientes",
         "hora": true,
         "ventana": "actual",
-        "ancho": 128,
+        "ancho": 192,
         "lr": 0.0042438884410191694,
         "weight_decay": 1.7929714978889167e-05,
         "epocas": 25,
@@ -102,10 +102,10 @@
         "clim_reciente_dias": null
       },
       "pesos": [
-        0.14285714285714285,
-        0.14285714285714285,
-        0.14285714285714285,
-        0.14285714285714285
+        1.0,
+        1.0,
+        1.0,
+        1.0
       ],
       "origen": {
         "base": "cnn_fisica_02",
@@ -118,7 +118,7 @@
         "canales": "dem_relieve_pendientes",
         "hora": true,
         "ventana": "centrada5",
-        "ancho": 64,
+        "ancho": 96,
         "estatico": 32,
         "lineal_celda": true,
         "perdida": "score",
@@ -132,10 +132,10 @@
         "clim_reciente_dias": 30
       },
       "pesos": [
-        0.14285714285714285,
-        0.14285714285714285,
-        0.14285714285714285,
-        0.14285714285714285
+        1.0,
+        1.0,
+        1.0,
+        1.0
       ],
       "origen": {
         "base": "unet_fisica_03",
@@ -148,7 +148,7 @@
         "canales": "dem_relieve_pendientes",
         "hora": true,
         "ventana": "centrada5",
-        "ancho": 64,
+        "ancho": 96,
         "estatico": 32,
         "lineal_celda": true,
         "perdida": "score",
@@ -162,10 +162,10 @@
         "clim_reciente_dias": 30
       },
       "pesos": [
-        0.14285714285714285,
-        0.14285714285714285,
-        0.14285714285714285,
-        0.14285714285714285
+        1.0,
+        1.0,
+        1.0,
+        1.0
       ],
       "origen": {
         "base": "unet_fisica_03",
@@ -178,7 +178,7 @@
         "canales": "dem_relieve_pendientes",
         "hora": true,
         "ventana": "centrada5",
-        "ancho": 64,
+        "ancho": 96,
         "estatico": 32,
         "lineal_celda": true,
         "perdida": "score",
@@ -192,10 +192,10 @@
         "clim_reciente_dias": null
       },
       "pesos": [
-        0.14285714285714285,
-        0.14285714285714285,
-        0.14285714285714285,
-        0.14285714285714285
+        1.0,
+        1.0,
+        1.0,
+        1.0
       ],
       "origen": {
         "base": "unet_fisica_03",

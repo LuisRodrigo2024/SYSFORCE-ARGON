@@ -14,7 +14,7 @@ import sys
 
 import numpy as np
 
-VERSION = "argon-ensamble-fisico-v1-sesgo"
+VERSION = "argon-ensamble-fisico-v2-ancho"
 
 
 def cargar(static: dict, carpeta: Path):
