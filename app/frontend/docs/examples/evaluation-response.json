@@ -1,0 +1,454 @@
+{
+  "isDemo": true,
+  "provisional": true,
+  "operation": "OP03",
+  "note": "Ejemplo del prototipo, no contrato API definitivo. Sin endpoints acordados.",
+  "payload": {
+    "isDemo": true,
+    "id": "demo-alternative-1-2026-12-05-05:00_alternative-2-2026-12-05-09:00",
+    "request": {
+      "alternatives": [
+        {
+          "id": "alternative-1",
+          "itineraryId": "demo-ridge",
+          "date": "2026-12-05",
+          "time": "05:00",
+          "resources": "unknown",
+          "access": "unknown"
+        },
+        {
+          "id": "alternative-2",
+          "itineraryId": "demo-ridge",
+          "date": "2026-12-05",
+          "time": "09:00",
+          "resources": "confirmed",
+          "access": "confirmed"
+        }
+      ],
+      "preferences": {
+        "minTemperatureC": 5,
+        "maxWindKmh": null
+      },
+      "restrictions": {
+        "maxDurationMinutes": null,
+        "allowedHours": null
+      },
+      "operatorNotes": "Confirmar recursos y acceso antes de organizar una salida real."
+    },
+    "alternatives": [
+      {
+        "id": "alternative-1",
+        "itineraryId": "demo-ridge",
+        "itineraryName": "Sendero de las cumbres",
+        "departureAt": "2026-12-05T10:00:00.000Z",
+        "finishAt": "2026-12-05T16:00:00.000Z",
+        "durationMinutes": 360,
+        "dataState": "complete",
+        "stages": [
+          {
+            "isDemo": true,
+            "itineraryId": "demo-ridge",
+            "stageId": "r1",
+            "estimatedAt": "2026-12-05T10:00:00.000Z",
+            "syntheticCell": {
+              "row": 15,
+              "column": 8
+            },
+            "dataState": "available",
+            "reason": null,
+            "condition": {
+              "temperatureC": 2.741190514544485,
+              "humidityPct": 78.12873152677894,
+              "uMps": 4.121019428496793,
+              "vMps": 1.272812784413831,
+              "windKmh": 15.527169141354472,
+              "windDirectionDegrees": 252.83624051357913
+            },
+            "metadata": {
+              "isDemo": true,
+              "source": "Escenario sintético ARGON; no es un pronóstico real",
+              "issuedAt": null,
+              "generatedAt": null,
+              "modelVersion": null,
+              "validAt": "2026-12-05T10:00:00.000Z",
+              "samplingPolicy": "previous-full-hour",
+              "spatialReference": "synthetic-grid"
+            },
+            "name": "Punto de partida",
+            "elapsedMinutes": 0,
+            "preference": "outside",
+            "preferenceReasons": [
+              "Temperatura inferior a la preferencia."
+            ]
+          },
+          {
+            "isDemo": true,
+            "itineraryId": "demo-ridge",
+            "stageId": "r-ascent",
+            "estimatedAt": "2026-12-05T11:15:00.000Z",
+            "syntheticCell": {
+              "row": 32,
+              "column": 15
+            },
+            "dataState": "available",
+            "reason": null,
+            "condition": {
+              "temperatureC": 1.9409698460208915,
+              "humidityPct": 74.59291951384209,
+              "uMps": 4.429411764705882,
+              "vMps": 1.1431399477766213,
+              "windKmh": 16.46836025470867,
+              "windDirectionDegrees": 255.52890615830904
+            },
+            "metadata": {
+              "isDemo": true,
+              "source": "Escenario sintético ARGON; no es un pronóstico real",
+              "issuedAt": null,
+              "generatedAt": null,
+              "modelVersion": null,
+              "validAt": "2026-12-05T11:00:00.000Z",
+              "samplingPolicy": "previous-full-hour",
+              "spatialReference": "synthetic-grid"
+            },
+            "name": "Ladera de ascenso",
+            "elapsedMinutes": 75,
+            "preference": "outside",
+            "preferenceReasons": [
+              "Temperatura inferior a la preferencia."
+            ]
+          },
+          {
+            "isDemo": true,
+            "itineraryId": "demo-ridge",
+            "stageId": "r2",
+            "estimatedAt": "2026-12-05T13:00:00.000Z",
+            "syntheticCell": {
+              "row": 58,
+              "column": 25
+            },
+            "dataState": "available",
+            "reason": null,
+            "condition": {
+              "temperatureC": 2.247098008790374,
+              "humidityPct": 62.501064593459574,
+              "uMps": 4.541198667988461,
+              "vMps": 2.710782164694801,
+              "windKmh": 19.039482548481093,
+              "windDirectionDegrees": 239.1657141191506
+            },
+            "metadata": {
+              "isDemo": true,
+              "source": "Escenario sintético ARGON; no es un pronóstico real",
+              "issuedAt": null,
+              "generatedAt": null,
+              "modelVersion": null,
+              "validAt": "2026-12-05T13:00:00.000Z",
+              "samplingPolicy": "previous-full-hour",
+              "spatialReference": "synthetic-grid"
+            },
+            "name": "Paso de altura",
+            "elapsedMinutes": 180,
+            "preference": "outside",
+            "preferenceReasons": [
+              "Temperatura inferior a la preferencia."
+            ]
+          },
+          {
+            "isDemo": true,
+            "itineraryId": "demo-ridge",
+            "stageId": "r-descent",
+            "estimatedAt": "2026-12-05T14:30:00.000Z",
+            "syntheticCell": {
+              "row": 39,
+              "column": 19
+            },
+            "dataState": "available",
+            "reason": null,
+            "condition": {
+              "temperatureC": 4.057678746861143,
+              "humidityPct": 59.645348766778845,
+              "uMps": 4.043380441429903,
+              "vMps": 1.7039033643410364,
+              "windKmh": 15.795843390467999,
+              "windDirectionDegrees": 247.14916737890712
+            },
+            "metadata": {
+              "isDemo": true,
+              "source": "Escenario sintético ARGON; no es un pronóstico real",
+              "issuedAt": null,
+              "generatedAt": null,
+              "modelVersion": null,
+              "validAt": "2026-12-05T14:00:00.000Z",
+              "samplingPolicy": "previous-full-hour",
+              "spatialReference": "synthetic-grid"
+            },
+            "name": "Mirador de retorno",
+            "elapsedMinutes": 270,
+            "preference": "outside",
+            "preferenceReasons": [
+              "Temperatura inferior a la preferencia."
+            ]
+          },
+          {
+            "isDemo": true,
+            "itineraryId": "demo-ridge",
+            "stageId": "r3",
+            "estimatedAt": "2026-12-05T16:00:00.000Z",
+            "syntheticCell": {
+              "row": 15,
+              "column": 8
+            },
+            "dataState": "available",
+            "reason": null,
+            "condition": {
+              "temperatureC": 11.22647188878301,
+              "humidityPct": 55.50131452880942,
+              "uMps": 2.8482272223610083,
+              "vMps": 0.6347826952997963,
+              "windKmh": 10.50518453196501,
+              "windDirectionDegrees": 257.4358614883233
+            },
+            "metadata": {
+              "isDemo": true,
+              "source": "Escenario sintético ARGON; no es un pronóstico real",
+              "issuedAt": null,
+              "generatedAt": null,
+              "modelVersion": null,
+              "validAt": "2026-12-05T16:00:00.000Z",
+              "samplingPolicy": "previous-full-hour",
+              "spatialReference": "synthetic-grid"
+            },
+            "name": "Retorno",
+            "elapsedMinutes": 360,
+            "preference": "meets",
+            "preferenceReasons": []
+          }
+        ],
+        "summary": {
+          "minTemperatureC": 1.9409698460208915,
+          "maxWindKmh": 19.039482548481093,
+          "meanHumidityPct": 66.07387578593378,
+          "totalStages": 5,
+          "evaluatedStages": 5,
+          "missingStages": 0,
+          "preference": "outside",
+          "meetingStages": 1
+        },
+        "operational": {
+          "state": "unknown",
+          "reasons": [
+            "Disponibilidad de recursos desconocida.",
+            "Estado de acceso desconocido."
+          ]
+        }
+      },
+      {
+        "id": "alternative-2",
+        "itineraryId": "demo-ridge",
+        "itineraryName": "Sendero de las cumbres",
+        "departureAt": "2026-12-05T14:00:00.000Z",
+        "finishAt": "2026-12-05T20:00:00.000Z",
+        "durationMinutes": 360,
+        "dataState": "complete",
+        "stages": [
+          {
+            "isDemo": true,
+            "itineraryId": "demo-ridge",
+            "stageId": "r1",
+            "estimatedAt": "2026-12-05T14:00:00.000Z",
+            "syntheticCell": {
+              "row": 15,
+              "column": 8
+            },
+            "dataState": "available",
+            "reason": null,
+            "condition": {
+              "temperatureC": 8.53674547227888,
+              "humidityPct": 62.67391830615384,
+              "uMps": 3.6551451473122563,
+              "vMps": 0.7138837637503511,
+              "windKmh": 13.407144377003796,
+              "windDirectionDegrees": 258.94872073595724
+            },
+            "metadata": {
+              "isDemo": true,
+              "source": "Escenario sintético ARGON; no es un pronóstico real",
+              "issuedAt": null,
+              "generatedAt": null,
+              "modelVersion": null,
+              "validAt": "2026-12-05T14:00:00.000Z",
+              "samplingPolicy": "previous-full-hour",
+              "spatialReference": "synthetic-grid"
+            },
+            "name": "Punto de partida",
+            "elapsedMinutes": 0,
+            "preference": "meets",
+            "preferenceReasons": []
+          },
+          {
+            "isDemo": true,
+            "itineraryId": "demo-ridge",
+            "stageId": "r-ascent",
+            "estimatedAt": "2026-12-05T15:15:00.000Z",
+            "syntheticCell": {
+              "row": 32,
+              "column": 15
+            },
+            "dataState": "available",
+            "reason": null,
+            "condition": {
+              "temperatureC": 7.9409698460208915,
+              "humidityPct": 58.592919513842084,
+              "uMps": 3.5294117647058822,
+              "vMps": 1.3154706118041726,
+              "windKmh": 13.559728830117768,
+              "windDirectionDegrees": 249.55873666517013
+            },
+            "metadata": {
+              "isDemo": true,
+              "source": "Escenario sintético ARGON; no es un pronóstico real",
+              "issuedAt": null,
+              "generatedAt": null,
+              "modelVersion": null,
+              "validAt": "2026-12-05T15:00:00.000Z",
+              "samplingPolicy": "previous-full-hour",
+              "spatialReference": "synthetic-grid"
+            },
+            "name": "Ladera de ascenso",
+            "elapsedMinutes": 75,
+            "preference": "meets",
+            "preferenceReasons": []
+          },
+          {
+            "isDemo": true,
+            "itineraryId": "demo-ridge",
+            "stageId": "r2",
+            "estimatedAt": "2026-12-05T17:00:00.000Z",
+            "syntheticCell": {
+              "row": 58,
+              "column": 25
+            },
+            "dataState": "available",
+            "reason": null,
+            "condition": {
+              "temperatureC": 7.443250431497006,
+              "humidityPct": 48.64465813290856,
+              "uMps": 2.9823529411764707,
+              "vMps": 3.4693240041281883,
+              "windKmh": 16.47000515856863,
+              "windDirectionDegrees": 220.68351287078298
+            },
+            "metadata": {
+              "isDemo": true,
+              "source": "Escenario sintético ARGON; no es un pronóstico real",
+              "issuedAt": null,
+              "generatedAt": null,
+              "modelVersion": null,
+              "validAt": "2026-12-05T17:00:00.000Z",
+              "samplingPolicy": "previous-full-hour",
+              "spatialReference": "synthetic-grid"
+            },
+            "name": "Paso de altura",
+            "elapsedMinutes": 180,
+            "preference": "meets",
+            "preferenceReasons": []
+          },
+          {
+            "isDemo": true,
+            "itineraryId": "demo-ridge",
+            "stageId": "r-descent",
+            "estimatedAt": "2026-12-05T18:30:00.000Z",
+            "syntheticCell": {
+              "row": 39,
+              "column": 19
+            },
+            "dataState": "available",
+            "reason": null,
+            "condition": {
+              "temperatureC": 8.300319433980405,
+              "humidityPct": 48.331640267794086,
+              "uMps": 2.304713954109581,
+              "vMps": 2.4530307260284157,
+              "windKmh": 12.117124136702804,
+              "windDirectionDegrees": 223.21445359783158
+            },
+            "metadata": {
+              "isDemo": true,
+              "source": "Escenario sintético ARGON; no es un pronóstico real",
+              "issuedAt": null,
+              "generatedAt": null,
+              "modelVersion": null,
+              "validAt": "2026-12-05T18:00:00.000Z",
+              "samplingPolicy": "previous-full-hour",
+              "spatialReference": "synthetic-grid"
+            },
+            "name": "Mirador de retorno",
+            "elapsedMinutes": 270,
+            "preference": "meets",
+            "preferenceReasons": []
+          },
+          {
+            "isDemo": true,
+            "itineraryId": "demo-ridge",
+            "stageId": "r3",
+            "estimatedAt": "2026-12-05T20:00:00.000Z",
+            "syntheticCell": {
+              "row": 15,
+              "column": 8
+            },
+            "dataState": "available",
+            "reason": null,
+            "condition": {
+              "temperatureC": 12.779386159398143,
+              "humidityPct": 51.360209807169085,
+              "uMps": 1.1095607350406853,
+              "vMps": 0.9377774082836973,
+              "windKmh": 5.229985405268148,
+              "windDirectionDegrees": 229.79620780260169
+            },
+            "metadata": {
+              "isDemo": true,
+              "source": "Escenario sintético ARGON; no es un pronóstico real",
+              "issuedAt": null,
+              "generatedAt": null,
+              "modelVersion": null,
+              "validAt": "2026-12-05T20:00:00.000Z",
+              "samplingPolicy": "previous-full-hour",
+              "spatialReference": "synthetic-grid"
+            },
+            "name": "Retorno",
+            "elapsedMinutes": 360,
+            "preference": "meets",
+            "preferenceReasons": []
+          }
+        ],
+        "summary": {
+          "minTemperatureC": 7.443250431497006,
+          "maxWindKmh": 16.47000515856863,
+          "meanHumidityPct": 53.92066920557353,
+          "totalStages": 5,
+          "evaluatedStages": 5,
+          "missingStages": 0,
+          "preference": "meets",
+          "meetingStages": 5
+        },
+        "operational": {
+          "state": "compatible",
+          "reasons": [
+            "Cumple las restricciones declaradas; no equivale a una autorización oficial."
+          ]
+        }
+      }
+    ],
+    "metadata": {
+      "isDemo": true,
+      "source": "Escenario sintético ARGON; no es un pronóstico real",
+      "issuedAt": null,
+      "generatedAt": null,
+      "modelVersion": null,
+      "validAt": "2026-12-05T10:00:00.000Z",
+      "samplingPolicy": "previous-full-hour",
+      "spatialReference": "synthetic-grid"
+    }
+  }
+}

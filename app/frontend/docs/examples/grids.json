@@ -1,0 +1,130 @@
+{
+  "isDemo": true,
+  "provisional": true,
+  "operation": "OP04",
+  "note": "Ejemplo del prototipo, no contrato API definitivo. Sin endpoints acordados.",
+  "payload": {
+    "request": {
+      "variable": "temperature",
+      "date": "2026-12-05",
+      "time": "06:00"
+    },
+    "responseMetadata": {
+      "isDemo": true,
+      "variable": "temperature",
+      "unit": "°C",
+      "metadata": {
+        "isDemo": true,
+        "source": "Escenario sintético ARGON; no es un pronóstico real",
+        "issuedAt": null,
+        "generatedAt": null,
+        "modelVersion": null,
+        "validAt": "2026-12-05T11:00:00.000Z",
+        "samplingPolicy": "previous-full-hour",
+        "spatialReference": "synthetic-grid"
+      },
+      "scale": {
+        "min": -8,
+        "max": 22
+      }
+    },
+    "storage": "values[row][column]; row-major; null = muestra ausente; UI orienta norte arriba",
+    "fullMatrixIncluded": false,
+    "grids": [
+      {
+        "kind": "gfs",
+        "rows": 17,
+        "columns": 13,
+        "resolutionKm": 27,
+        "rowZero": "north",
+        "columnZero": "west",
+        "coordinates": null,
+        "fullMatrixShape": [
+          17,
+          13
+        ],
+        "sampleOnly": true,
+        "omittedValues": 215,
+        "cellsExcerpt": [
+          {
+            "row": 0,
+            "column": 0,
+            "value": 1.569973380047044
+          },
+          {
+            "row": 0,
+            "column": 1,
+            "value": 1.5969225855125728
+          },
+          {
+            "row": 0,
+            "column": 2,
+            "value": 0.8006045077719237
+          },
+          {
+            "row": 1,
+            "column": 0,
+            "value": 1.6797150244786774
+          },
+          {
+            "row": 1,
+            "column": 1,
+            "value": 1.9025128151922734
+          },
+          {
+            "row": 1,
+            "column": 2,
+            "value": 1.336581057084503
+          }
+        ]
+      },
+      {
+        "kind": "argon",
+        "rows": 70,
+        "columns": 35,
+        "resolutionKm": 3,
+        "rowZero": "south",
+        "columnZero": "west",
+        "coordinates": null,
+        "fullMatrixShape": [
+          70,
+          35
+        ],
+        "sampleOnly": true,
+        "omittedValues": 2444,
+        "cellsExcerpt": [
+          {
+            "row": 0,
+            "column": 0,
+            "value": 7.050000000000011
+          },
+          {
+            "row": 0,
+            "column": 1,
+            "value": 7.2725328110492455
+          },
+          {
+            "row": 0,
+            "column": 2,
+            "value": 7.426798860150882
+          },
+          {
+            "row": 1,
+            "column": 0,
+            "value": 7.033936220684325
+          },
+          {
+            "row": 1,
+            "column": 1,
+            "value": 7.250855151605094
+          },
+          {
+            "row": 1,
+            "column": 2,
+            "value": 7.391459759186489
+          }
+        ]
+      }
+    ]
+  }
+}

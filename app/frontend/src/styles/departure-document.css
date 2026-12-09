@@ -1,0 +1,366 @@
+.departure-sheet .departure-document {
+  overflow: hidden;
+  border: 1px solid #dedee3;
+  border-radius: 15px;
+  background: #fff;
+  box-shadow: 0 10px 30px #2020260c;
+}
+
+.departure-document-header {
+  padding: clamp(20px, 3.2vw, 42px);
+  color: #fff;
+  background: #252529;
+}
+
+.departure-brand-row,
+.departure-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 7px 14px;
+}
+
+.departure-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.departure-brand svg {
+  width: 28px;
+  height: 28px;
+}
+
+.departure-kicker {
+  margin: 14px 0 4px;
+  font-size: 0.83rem;
+  color: #d9d9e0;
+}
+
+.departure-document-header h2 {
+  margin: 0;
+  color: inherit;
+  font-size: clamp(1.65rem, 3.8vw, 3.1rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+
+.departure-facts,
+.departure-weather,
+.departure-criteria {
+  display: grid;
+  gap: 10px 16px;
+  margin: 0;
+}
+
+.departure-facts {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #ffffff50;
+}
+
+.departure-document dl dd {
+  margin: 2px 0 0;
+  font-weight: 800;
+}
+
+.departure-facts dt {
+  font-size: 0.82rem;
+  color: #e2e2e8;
+}
+
+.departure-facts dd {
+  font-variant-numeric: tabular-nums;
+}
+
+.departure-document-body {
+  display: grid;
+  gap: 19px;
+  min-width: 0;
+  padding: clamp(16px, 3vw, 36px);
+}
+
+.departure-document-body > * {
+  min-width: 0;
+}
+
+.departure-document h3 {
+  margin: 0 0 9px;
+  font-size: 1.18rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.departure-document > .op-notice {
+  margin: 14px 14px 0;
+}
+
+.departure-weather {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 12px;
+  border: 1px solid #e2e2e6;
+  border-radius: 10px;
+  background: #f6f6f8;
+}
+
+.departure-weather > div {
+  padding-inline-start: 8px;
+  border-inline-start: 2px solid #9b9ba5;
+}
+
+.departure-weather dt,
+.departure-criteria dt {
+  font-size: 0.86rem;
+  color: #55555e;
+}
+
+.departure-weather dd {
+  font-size: clamp(1.25rem, 2.8vw, 2rem);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.departure-weather .value-unit {
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.departure-criteria {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 10px;
+  font-size: 0.91rem;
+}
+
+.departure-section-heading h3,
+.departure-section-heading p {
+  margin: 0;
+}
+
+.departure-reasons {
+  margin: 6px 0 0;
+  padding-inline-start: 1.2em;
+  color: #55555e;
+  font-size: 0.86em;
+}
+
+.departure-section-heading {
+  margin-bottom: 8px;
+}
+
+.departure-section-heading p,
+.departure-provenance p {
+  color: #55555e;
+  font-size: 0.85rem;
+}
+
+.departure-note {
+  border-inline-start: 3px solid #a6a6ad;
+  padding: 9px 12px;
+  border-radius: 5px;
+  background: #f6f6f8;
+}
+
+.departure-note p,
+.departure-provenance p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.departure-provenance {
+  padding-top: 10px;
+  border-top: 1px solid #dedee3;
+}
+
+.departure-provenance .data-provenance {
+  margin: 0 0 6px;
+  padding: 0;
+  border: 0;
+}
+
+.departure-screen-footer {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+
+.departure-screen-footer .sheet-copy-panel {
+  width: 100%;
+}
+
+.departure-screen-footer summary {
+  min-height: 44px;
+  align-content: center;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+@media (max-width: 620px) {
+  .departure-sheet .sheet-toolbar,
+  .departure-facts,
+  .departure-criteria {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .departure-weather {
+    padding: 7px;
+    gap: 5px;
+  }
+
+  .departure-weather > div {
+    padding-inline-start: 5px;
+  }
+
+  .departure-weather dt {
+    font-size: 0.77rem;
+    line-height: 1.25;
+  }
+}
+
+@media print {
+  .departure-sheet > .op-heading,
+  .departure-sheet .sheet-screen-controls {
+    display: none !important;
+  }
+
+  .departure-sheet .sheet-reading {
+    display: block;
+    margin: 0;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .departure-sheet .departure-document {
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    color: #202024;
+    font-size: 10pt;
+  }
+
+  .departure-document-header {
+    padding: 3mm 0 4mm;
+    border-top: 2mm solid #252529;
+    border-bottom: 0.3mm solid #b0b0b6;
+    background: #fff;
+    color: #202024;
+    break-inside: avoid;
+  }
+
+  .departure-document-header h2 {
+    font-size: 23pt;
+  }
+
+  .departure-kicker,
+  .departure-facts dt {
+    color: #55555e;
+  }
+
+  .departure-facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: 3mm;
+    padding-top: 2mm;
+    border-color: #dddde3;
+  }
+
+  .departure-document-body {
+    display: block;
+    padding: 3mm 0 0;
+  }
+
+  .departure-document-body > * + * {
+    margin-top: 3mm;
+  }
+
+  .departure-document h3 {
+    font-size: 12pt;
+    margin-bottom: 1mm;
+    break-after: avoid;
+  }
+
+  .departure-weather {
+    padding: 2mm;
+    break-inside: avoid;
+  }
+
+  .departure-weather dd {
+    font-size: 15pt;
+  }
+
+  .departure-criteria {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 2mm;
+  }
+
+  .departure-section-heading {
+    break-after: avoid;
+    margin-bottom: 1mm;
+  }
+
+  .departure-sheet .departure-stages .weather-table {
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+    font-size: 8pt;
+  }
+
+  .departure-stages .weather-table thead {
+    display: table-header-group;
+  }
+
+  .departure-sheet .departure-stages .weather-table :is(th, td) {
+    min-width: 0 !important;
+    padding: 1.3mm 1mm;
+    font-size: inherit;
+    overflow-wrap: anywhere;
+  }
+
+  .departure-sheet .departure-stages .weather-table small {
+    margin-top: 1px;
+    font-size: 7.2pt;
+    line-height: 1.2;
+  }
+
+  .departure-stages .weather-table th:nth-child(1) {
+    width: 20%;
+  }
+  .departure-stages .weather-table th:nth-child(2),
+  .departure-stages .weather-table th:nth-child(3) {
+    width: 14%;
+  }
+  .departure-stages .weather-table th:nth-child(4),
+  .departure-stages .weather-table th:nth-child(5) {
+    width: 9%;
+  }
+  .departure-stages .weather-table th:nth-child(6) {
+    width: 13%;
+  }
+  .departure-stages .weather-table th:nth-child(7) {
+    width: 21%;
+  }
+
+  .departure-stages .weather-table tr {
+    break-inside: avoid;
+  }
+
+  .departure-note,
+  .departure-provenance {
+    background: #fff;
+  }
+
+  .departure-provenance {
+    break-inside: avoid;
+  }
+
+  .departure-sheet .departure-provenance :is(.data-provenance, p, .badge) {
+    font-size: 8.2pt;
+    line-height: 1.3;
+  }
+}

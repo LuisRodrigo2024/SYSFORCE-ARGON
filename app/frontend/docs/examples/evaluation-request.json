@@ -1,0 +1,35 @@
+{
+  "isDemo": true,
+  "provisional": true,
+  "operation": "OP03",
+  "note": "Ejemplo del prototipo, no contrato API definitivo. Sin endpoints acordados.",
+  "payload": {
+    "alternatives": [
+      {
+        "id": "alternative-1",
+        "itineraryId": "demo-ridge",
+        "date": "2026-12-05",
+        "time": "05:00",
+        "resources": "unknown",
+        "access": "unknown"
+      },
+      {
+        "id": "alternative-2",
+        "itineraryId": "demo-ridge",
+        "date": "2026-12-05",
+        "time": "09:00",
+        "resources": "confirmed",
+        "access": "confirmed"
+      }
+    ],
+    "preferences": {
+      "minTemperatureC": 5,
+      "maxWindKmh": null
+    },
+    "restrictions": {
+      "maxDurationMinutes": null,
+      "allowedHours": null
+    },
+    "operatorNotes": "Confirmar recursos y acceso antes de organizar una salida real."
+  }
+}

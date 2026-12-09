@@ -1,0 +1,44 @@
+{
+  "isDemo": true,
+  "provisional": true,
+  "operation": "OP03",
+  "note": "Ejemplo del prototipo, no contrato API definitivo. Sin endpoints acordados.",
+  "payload": {
+    "request": {
+      "alternatives": [
+        {
+          "id": "alternative-1",
+          "itineraryId": "demo-ridge",
+          "date": "2026-12-07",
+          "time": "05:00",
+          "resources": "unknown",
+          "access": "unknown"
+        },
+        {
+          "id": "alternative-2",
+          "itineraryId": "demo-ridge",
+          "date": "2026-12-07",
+          "time": "09:00",
+          "resources": "confirmed",
+          "access": "confirmed"
+        }
+      ],
+      "preferences": {
+        "minTemperatureC": 5,
+        "maxWindKmh": null
+      },
+      "restrictions": {
+        "maxDurationMinutes": null,
+        "allowedHours": null
+      },
+      "operatorNotes": "Confirmar recursos y acceso antes de organizar una salida real."
+    },
+    "error": {
+      "category": "unavailable",
+      "code": "DEMO_RECOVERABLE",
+      "message": "El servicio de demostración tuvo una interrupción temporal. Tus entradas se conservan; vuelve a intentarlo.",
+      "retryable": true
+    },
+    "recovery": "Reintentar exactamente la misma solicitud en esta sesión."
+  }
+}

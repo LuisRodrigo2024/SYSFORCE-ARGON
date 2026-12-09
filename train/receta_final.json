@@ -1,0 +1,211 @@
+{
+  "nombre": "argon-ensamble-fisico-v2-ancho",
+  "semillas": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "nota": "Hiperparámetros elegidos en los notebooks 02 (CNN con capa física) y 03 (U-Net con capa física); forma de datos (vida_media_dias, clim_reciente_dias) elegida en el 04 y el 05; ancho aumentado (CNN 128 -> 192, U-Net 64 -> 96) en capacidad.py, que mejoró junio de 0,4905 a 0,4941.",
+  "miembros": [
+    {
+      "modelo": "cnn_fisica",
+      "parametros": {
+        "canales": "dem_relieve_pendientes",
+        "hora": true,
+        "ventana": "actual",
+        "ancho": 192,
+        "lr": 0.0042438884410191694,
+        "weight_decay": 1.7929714978889167e-05,
+        "epocas": 25,
+        "lote": 32,
+        "peso_viento": 1.0,
+        "vida_media_dias": 30,
+        "clim_reciente_dias": null
+      },
+      "pesos": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "origen": {
+        "base": "cnn_fisica_02",
+        "config": "vida_30_clim_todo"
+      }
+    },
+    {
+      "modelo": "cnn_fisica",
+      "parametros": {
+        "canales": "dem_relieve_pendientes",
+        "hora": true,
+        "ventana": "actual",
+        "ancho": 192,
+        "lr": 0.0042438884410191694,
+        "weight_decay": 1.7929714978889167e-05,
+        "epocas": 25,
+        "lote": 32,
+        "peso_viento": 1.0,
+        "vida_media_dias": 60,
+        "clim_reciente_dias": null
+      },
+      "pesos": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "origen": {
+        "base": "cnn_fisica_02",
+        "config": "vida_60_clim_todo"
+      }
+    },
+    {
+      "modelo": "cnn_fisica",
+      "parametros": {
+        "canales": "dem_relieve_pendientes",
+        "hora": true,
+        "ventana": "actual",
+        "ancho": 192,
+        "lr": 0.0042438884410191694,
+        "weight_decay": 1.7929714978889167e-05,
+        "epocas": 25,
+        "lote": 32,
+        "peso_viento": 1.0,
+        "vida_media_dias": null,
+        "clim_reciente_dias": 30
+      },
+      "pesos": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "origen": {
+        "base": "cnn_fisica_02",
+        "config": "vida_no_clim_30d"
+      }
+    },
+    {
+      "modelo": "cnn_fisica",
+      "parametros": {
+        "canales": "dem_relieve_pendientes",
+        "hora": true,
+        "ventana": "actual",
+        "ancho": 192,
+        "lr": 0.0042438884410191694,
+        "weight_decay": 1.7929714978889167e-05,
+        "epocas": 25,
+        "lote": 32,
+        "peso_viento": 1.0,
+        "vida_media_dias": null,
+        "clim_reciente_dias": null
+      },
+      "pesos": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "origen": {
+        "base": "cnn_fisica_02",
+        "config": "vida_no_clim_todo"
+      }
+    },
+    {
+      "modelo": "unet_fisica",
+      "parametros": {
+        "canales": "dem_relieve_pendientes",
+        "hora": true,
+        "ventana": "centrada5",
+        "ancho": 96,
+        "estatico": 32,
+        "lineal_celda": true,
+        "perdida": "score",
+        "lr": 0.0007002870366975181,
+        "weight_decay": 1.90259035983207e-05,
+        "epocas": 30,
+        "lote": 32,
+        "peso_viento": 1.5,
+        "arquitectura": "unet",
+        "vida_media_dias": 30,
+        "clim_reciente_dias": 30
+      },
+      "pesos": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "origen": {
+        "base": "unet_fisica_03",
+        "config": "vida_30_clim_30d"
+      }
+    },
+    {
+      "modelo": "unet_fisica",
+      "parametros": {
+        "canales": "dem_relieve_pendientes",
+        "hora": true,
+        "ventana": "centrada5",
+        "ancho": 96,
+        "estatico": 32,
+        "lineal_celda": true,
+        "perdida": "score",
+        "lr": 0.0007002870366975181,
+        "weight_decay": 1.90259035983207e-05,
+        "epocas": 30,
+        "lote": 32,
+        "peso_viento": 1.5,
+        "arquitectura": "unet",
+        "vida_media_dias": 60,
+        "clim_reciente_dias": 30
+      },
+      "pesos": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "origen": {
+        "base": "unet_fisica_03",
+        "config": "vida_60_clim_30d"
+      }
+    },
+    {
+      "modelo": "unet_fisica",
+      "parametros": {
+        "canales": "dem_relieve_pendientes",
+        "hora": true,
+        "ventana": "centrada5",
+        "ancho": 96,
+        "estatico": 32,
+        "lineal_celda": true,
+        "perdida": "score",
+        "lr": 0.0007002870366975181,
+        "weight_decay": 1.90259035983207e-05,
+        "epocas": 30,
+        "lote": 32,
+        "peso_viento": 1.5,
+        "arquitectura": "unet",
+        "vida_media_dias": null,
+        "clim_reciente_dias": null
+      },
+      "pesos": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "origen": {
+        "base": "unet_fisica_03",
+        "config": "vida_no_clim_todo"
+      }
+    }
+  ],
+  "correccion_sesgo": {
+    "beta": 0.25,
+    "corte": "junio",
+    "tipo": "error medio por celda y hora UTC"
+  }
+}

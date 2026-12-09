@@ -1,0 +1,25 @@
+# Mantiene despierto el backend en Render y publica un pronóstico nuevo cada 6 horas.
+# Configurar en GitHub → Settings → Secrets and variables → Actions:
+#   ARGON_API_URL      p. ej. https://argon-api.onrender.com
+#   ARGON_ADMIN_TOKEN  el mismo valor que en Render
+name: Pronóstico ARGON
+on:
+  schedule:
+    - cron: "*/10 * * * *"      # despertar el servicio (plan gratuito de Render)
+    - cron: "15 5,11,17,23 * * *" # ~5 h después de cada ciclo GFS (00, 06, 12, 18 UTC)
+  workflow_dispatch:
+jobs:
+  ping:
+    if: github.event.schedule == '*/10 * * * *'
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -fsS --max-time 60 "${{ secrets.ARGON_API_URL }}/api/salud" || true
+  corrida:
+    if: github.event.schedule != '*/10 * * * *'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publicar corrida
+        run: |
+          curl -fsS --max-time 600 -X POST \
+            -H "X-Admin-Token: ${{ secrets.ARGON_ADMIN_TOKEN }}" \
+            "${{ secrets.ARGON_API_URL }}/api/admin/corridas"
