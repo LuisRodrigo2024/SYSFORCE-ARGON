@@ -85,3 +85,19 @@ async def predecir(request: Request):
     buf = io.BytesIO()
     np.savez_compressed(buf, Y=Y)
     return Response(buf.getvalue(), media_type="application/octet-stream")
+
+
+# Portada mínima de Gradio (el SDK gratuito de Spaces); la API sigue en / y /predecir
+import gradio as gr
+
+with gr.Blocks(title="ARGON · motor") as demo:
+    gr.Markdown("# ARGON · motor de downscaling (Sysforce-Argon)\n"
+                "Servicio del modelo de Kaggle. Estado en `GET /`; predicción en `POST /predecir` "
+                "(cuerpo .npz con Xw y times; respuesta .npz con Y).")
+    gr.JSON(value=estado, label="Estado del motor")
+
+app = gr.mount_gradio_app(app, demo, path="/ui")
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=7860)
