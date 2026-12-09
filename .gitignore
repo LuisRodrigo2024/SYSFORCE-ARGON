@@ -1,8 +1,12 @@
-# Data de la competencia (se baja de Kaggle, no se sube a GitHub)
+# Data de la competencia: solo Kaggle/local; no se publica en GitHub.
 data/*
 !data/README.md
 *.npz
 *.csv
+# Nunca permitir que un archivo de geometría de competencia se versionee.
+**/static.npz
+# Los NPZ versionados en models son solo artefactos propios del modelo.
+!models/*.npz
 
 # Caché del GFS y salidas del producto
 gfs_cache.npz
@@ -21,5 +25,3 @@ kaggle.json
 
 # Backend: base local y archivos de pronóstico generados
 app/backend/data/
-# Artefactos del modelo que sí deben subirse (pesos, estadísticas y static.npz para el producto)
-!models/*.npz
