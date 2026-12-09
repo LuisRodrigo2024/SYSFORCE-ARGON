@@ -3,10 +3,10 @@ data/*
 !data/README.md
 *.npz
 *.csv
-# Nunca permitir que un archivo de geometría de competencia se versionee.
-**/static.npz
 # Los NPZ versionados en models son solo artefactos propios del modelo.
 !models/*.npz
+# Nunca permitir que un archivo de geometría de competencia se versionee.
+**/static.npz
 
 # Caché del GFS y salidas del producto
 gfs_cache.npz
