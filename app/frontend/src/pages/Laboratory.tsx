@@ -17,24 +17,41 @@ import { GridPanel } from '../components/weather/GridPanel';
 import { Badge } from '../components/ui/primitives';
 import type { WeatherVariable } from '../types/domain';
 import { variableInfo } from '../config/weather';
-import { localParts } from '../lib/time';
+import {
+  availableTimesForDate,
+  forecastDateBounds,
+  hasForecastAvailability,
+} from '../lib/availability';
 import { formatLimaDate } from '../lib/format';
 
 const loadInformation = (signal: AbortSignal) => productService.getModelInformation(signal);
 export function Laboratory() {
   const [params] = useSearchParams();
-  const { data, retryCatalog } = usePlanning();
+  const { data, retryCatalog, retryAvailability } = usePlanning();
   const [date, setDate] = useState(params.get('fecha') ?? '');
   const [time, setTime] = useState(params.get('hora') ?? '09:00');
   const [variable, setVariable] = useState<WeatherVariable>('temperature');
-  const selectedDate = date || (data.status === 'ready' ? data.availability.suggestedDate : '');
+  const availability = data.status === 'ready' ? data.availability : null;
+  const forecastAvailable = availability ? hasForecastAvailability(availability) : false;
+  const dateBounds = availability ? forecastDateBounds(availability) : null;
+  const selectedDate = date || (forecastAvailable ? (availability?.suggestedDate ?? '') : '');
+  const validTimes =
+    availability && forecastAvailable ? availableTimesForDate(availability, selectedDate) : [];
+  const selectedTime = validTimes.includes(time) ? time : (validTimes[0] ?? '');
   const loader = useCallback(
-    (signal: AbortSignal) =>
-      productService.getGrids({ variable, date: selectedDate, time }, signal),
-    [variable, selectedDate, time],
+    (signal: AbortSignal) => {
+      const timeOptions =
+        availability && forecastAvailable ? availableTimesForDate(availability, selectedDate) : [];
+      const requestedTime = timeOptions.includes(time) ? time : timeOptions[0];
+      return forecastAvailable && selectedDate && requestedTime
+        ? productService.getGrids({ variable, date: selectedDate, time: requestedTime }, signal)
+        : Promise.resolve(null);
+    },
+    [availability, forecastAvailable, variable, selectedDate, time],
   );
   const query = useQuery(loader);
   const information = useQuery(loadInformation);
+  const gridResponse = query.state.status === 'ready' ? query.state.value : null;
   const info = variableInfo[variable];
   return (
     <div className="page operational-page laboratory-page">
@@ -75,8 +92,9 @@ export function Laboratory() {
                 <input
                   id="grid-date"
                   type="date"
-                  min={localParts(data.availability.validFrom!).date}
-                  max={localParts(data.availability.validTo!).date}
+                  disabled={!forecastAvailable}
+                  min={dateBounds?.min}
+                  max={dateBounds?.max}
                   value={selectedDate}
                   onChange={(event) => setDate(event.target.value)}
                 />
@@ -84,22 +102,37 @@ export function Laboratory() {
               <Field label="Hora válida · Perú" htmlFor="grid-time">
                 <select
                   id="grid-time"
-                  value={time}
+                  value={selectedTime}
+                  disabled={!forecastAvailable}
                   onChange={(event) => setTime(event.target.value)}
                 >
-                  {data.availability.availableTimes
-                    .map(localParts)
-                    .filter((part) => part.date === selectedDate)
-                    .map((part) => (
-                      <option key={part.time} value={part.time}>
-                        {part.time}
-                      </option>
-                    ))}
+                  {validTimes.map((validTime) => (
+                    <option key={validTime} value={validTime}>
+                      {validTime}
+                    </option>
+                  ))}
+                  {!validTimes.length && <option value="">Sin horas disponibles</option>}
                 </select>
               </Field>
             </div>
           </Panel>
-          {query.state.status === 'loading' && (
+          {!forecastAvailable && (
+            <Notice warning>
+              Pronóstico no disponible. Las grillas dependen de una salida meteorológica válida; no
+              se muestran valores de reemplazo. El resto de la aplicación y su catálogo siguen
+              activos.
+              <div>
+                <button
+                  type="button"
+                  className="button button-secondary"
+                  onClick={retryAvailability}
+                >
+                  Reintentar disponibilidad
+                </button>
+              </div>
+            </Notice>
+          )}
+          {query.state.status === 'loading' && forecastAvailable && (
             <Feedback kind="loading" message="Preparando matrices comparables…" />
           )}
           {query.state.status === 'error' && (
@@ -109,29 +142,29 @@ export function Laboratory() {
               onRetry={query.state.error.retryable ? query.retry : undefined}
             />
           )}
-          {query.state.status === 'ready' && (
+          {gridResponse && (
             <section className="lab-result-workspace" aria-label="Comparación de grillas">
               <ReadingTransition className="grid-comparison-stamp">
                 <h2>
                   {info.label} <span>· {info.unit}</span>
                 </h2>
                 <span>
-                  Hora válida: <strong>{formatLimaDate(query.state.value.metadata.validAt)}</strong>{' '}
-                  · Perú
+                  Hora válida: <strong>{formatLimaDate(gridResponse.metadata.validAt)}</strong> ·
+                  Perú
                 </span>
               </ReadingTransition>
               <div id="grid-scale" className="grid-legend">
                 <strong>Escala compartida · {info.unit}</strong>
                 <span>
-                  {query.state.value.scale.min} {info.unit}
+                  {gridResponse.scale.min} {info.unit}
                 </span>
                 <div
                   className="color-legend-bar"
                   role="img"
-                  aria-label={`Escala compartida de ${query.state.value.scale.min} a ${query.state.value.scale.max} ${info.unit}`}
+                  aria-label={`Escala compartida de ${gridResponse.scale.min} a ${gridResponse.scale.max} ${info.unit}`}
                 />
                 <span>
-                  {query.state.value.scale.max} {info.unit}
+                  {gridResponse.scale.max} {info.unit}
                 </span>
                 <span className="missing-key">
                   <i />
@@ -139,19 +172,17 @@ export function Laboratory() {
                 </span>
               </div>
               <div className="grid-comparison">
-                {query.state.value.grids.map((grid) => (
+                {gridResponse.grids.map((grid) => (
                   <GridPanel
                     key={grid.kind}
                     grid={grid}
-                    scale={
-                      query.state.status === 'ready' ? query.state.value.scale : { min: 0, max: 1 }
-                    }
+                    scale={gridResponse.scale}
                     unit={info.unit}
                   />
                 ))}
               </div>
               <div className="lab-result-notes">
-                <DataProvenance metadata={query.state.value.metadata} />
+                <DataProvenance metadata={gridResponse.metadata} />
                 <p className="muted">
                   Escala compartida y fija para la variable. Valores fuera del rango se saturan
                   visualmente; el valor exacto se conserva en la consulta de celda. Matrices

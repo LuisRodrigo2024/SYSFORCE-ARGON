@@ -4,6 +4,7 @@ import { usePlanning } from '../app/planning-context';
 import { requestFromDraft, validateRequest } from '../features/planning/validation';
 import { productService } from '../services/product-service';
 import { serviceError } from '../services/errors';
+import { hasForecastAvailability } from '../lib/availability';
 import type { ServiceError } from '../types/domain';
 
 export function useEvaluationAction() {
@@ -16,6 +17,15 @@ export function useEvaluationAction() {
   useEffect(() => () => active.current?.abort(), []);
   async function evaluate() {
     if (data.status !== 'ready') return;
+    if (!hasForecastAvailability(data.availability)) {
+      setError({
+        category: 'unavailable',
+        message: 'La evaluación requiere un pronóstico meteorológico con fechas válidas.',
+        retryable: false,
+      });
+      setLoading(false);
+      return;
+    }
     active.current?.abort();
     const request = requestFromDraft(draft);
     const invalid = validateRequest(request, data.catalog, data.availability);

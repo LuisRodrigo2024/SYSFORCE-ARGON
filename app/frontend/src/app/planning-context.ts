@@ -18,6 +18,7 @@ export interface SavedEvaluation {
 export interface PlanningSession {
   data: SessionData;
   retryCatalog: () => void;
+  retryAvailability: () => void;
   draft: PlanningDraft;
   setDraft: Dispatch<SetStateAction<PlanningDraft>>;
   evaluation: SavedEvaluation | null;

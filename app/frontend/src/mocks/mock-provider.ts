@@ -36,7 +36,9 @@ function fail(
 function checkTime(date: string, time: string) {
   const iso = localToIso(date, time);
   if (!iso) return fail('validation', 'Fecha u hora inválida. Usa la hora de Perú.');
-  if (iso < demoServiceStatus.validFrom! || iso > demoServiceStatus.validTo!)
+  const validFrom = demoServiceStatus.validFrom;
+  const validTo = demoServiceStatus.validTo;
+  if (!validFrom || !validTo || iso < validFrom || iso > validTo)
     return fail(
       'horizon',
       'Consulta fuera del horizonte de demostración: 4–12 de diciembre de 2026.',
@@ -53,6 +55,8 @@ function localWeather(
   if (!itinerary || !stage) return fail('validation', 'El itinerario o la etapa no existe.');
   if (itinerary.coverage === 'outside')
     return fail('coverage', 'No se extrapolan datos fuera de cobertura.');
+  if (!stage.syntheticCell)
+    return fail('coverage', 'La etapa no tiene una celda de demostración asociada.');
   const validAt = sampleHour(estimatedAt);
   const { row, column } = stage.syntheticCell;
   const x = column / 34,

@@ -22,7 +22,8 @@ import { RouteTerrain } from '../components/tourism/RoutePanorama';
 import { getStagePlace } from '../components/tourism/panorama-pilot';
 import { Feedback } from '../components/feedback/Feedback';
 import { formatDuration } from '../lib/format';
-import { localParts, localToIso } from '../lib/time';
+import { localToIso } from '../lib/time';
+import { forecastDateBounds, hasForecastAvailability } from '../lib/availability';
 
 const windDirections = [
   'norte',
@@ -36,7 +37,7 @@ const windDirections = [
 ];
 
 export function Explorer() {
-  const { data, retryCatalog, planItinerary } = usePlanning();
+  const { data, retryCatalog, retryAvailability, planItinerary } = usePlanning();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const showTerrain = params.get('vista') === '360';
@@ -54,22 +55,25 @@ export function Explorer() {
     selected?.stages.find((stage) => stage.id === stageId) ?? selected?.stages[0];
   const stagePlace = selected && currentStage && getStagePlace(selected.id, currentStage.id);
   const currentIndex = selected?.stages.findIndex((stage) => stage.id === currentStage?.id) ?? -1;
+  const availability = data.status === 'ready' ? data.availability : null;
+  const forecastAvailable = availability ? hasForecastAvailability(availability) : false;
+  const dateBounds = availability ? forecastDateBounds(availability) : null;
   const departure =
-    usesWeatherDemoApi && selected && data.status === 'ready'
-      ? firstDemoDeparture(data.availability, selected.durationMinutes)
+    usesWeatherDemoApi && selected && availability && forecastAvailable
+      ? firstDemoDeparture(availability, selected.durationMinutes)
       : null;
   const selectedDate =
-    date || departure?.date || (data.status === 'ready' ? data.availability.suggestedDate : '');
+    date || departure?.date || (forecastAvailable ? (availability?.suggestedDate ?? '') : '');
   const time = chosenTime || departure?.time || '09:00';
   const loader = useCallback(
     (signal: AbortSignal) =>
-      selected && currentStage && localToIso(selectedDate, time)
+      forecastAvailable && selected && currentStage && localToIso(selectedDate, time)
         ? productService.getLocalWeather(
             { itineraryId: selected.id, stageId: currentStage.id, date: selectedDate, time },
             signal,
           )
         : Promise.resolve(null),
-    [selected, currentStage, selectedDate, time],
+    [forecastAvailable, selected, currentStage, selectedDate, time],
   );
   const weather = useQuery(loader);
   useEffect(() => {
@@ -114,6 +118,7 @@ export function Explorer() {
           onRetry={weather.state.error.retryable ? weather.retry : undefined}
         />
       )}
+
       {condition && (
         <ReadingTransition className="local-weather-result">
           <dl className="panorama-weather-values">
@@ -161,9 +166,21 @@ export function Explorer() {
         description="Conoce el recorrido, revisa sus etapas y consulta condiciones antes de configurar una salida."
       />
       <Notice>
-        Catálogo de demostración. Las etapas y la meteorología son simuladas. Las ubicaciones
-        ilustran el recorrido y el acceso real queda por verificar.
+        Catálogo de itinerarios de referencia. Consulta las marcas de procedencia para distinguir
+        información de demostración y datos meteorológicos reales; el acceso de cada recorrido queda
+        por verificar.
       </Notice>
+      {!forecastAvailable && (
+        <Notice warning>
+          El pronóstico meteorológico no está disponible. Puedes seguir revisando el catálogo, las
+          etapas y los panoramas. Los datos no se sustituyen por valores inventados.
+          <div>
+            <button type="button" className="button button-secondary" onClick={retryAvailability}>
+              Reintentar disponibilidad
+            </button>
+          </div>
+        </Notice>
+      )}
       <div className="explorer-grid">
         <aside className="catalog-sidebar">
           <Panel title="Buscar un recorrido">
@@ -267,8 +284,9 @@ export function Explorer() {
                     <input
                       id="weather-date"
                       type="date"
-                      min={localParts(data.availability.validFrom!).date}
-                      max={localParts(data.availability.validTo!).date}
+                      disabled={!forecastAvailable}
+                      min={dateBounds?.min}
+                      max={dateBounds?.max}
                       value={selectedDate}
                       onChange={(event) => setDate(event.target.value)}
                     />
@@ -277,6 +295,7 @@ export function Explorer() {
                     id="weather-time"
                     label="Hora · Perú"
                     value={time}
+                    disabled={!forecastAvailable}
                     onChange={setTime}
                   />
                 </div>

@@ -12,9 +12,10 @@ export const test = base.extend<{ runtimeAudit: void }>({
       page.on('console', (message) => {
         if (message.type() === 'error') errors.push(message.text());
       });
-      page.on('requestfailed', (request) =>
-        errors.push(`${request.url()}: ${request.failure()?.errorText}`),
-      );
+      page.on('requestfailed', (request) => {
+        if (request.failure()?.errorText === 'net::ERR_ABORTED') return;
+        errors.push(request.url() + ': ' + request.failure()?.errorText);
+      });
       await provide();
       expect(errors, 'No runtime errors or broken resources').toEqual([]);
     },

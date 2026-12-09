@@ -127,7 +127,9 @@ export function Field({
 export function DataProvenance({ metadata }: { metadata: ForecastMetadata }) {
   return (
     <div className="data-provenance">
-      <Badge tone="demo">Datos simulados</Badge>
+      <Badge tone={metadata.isDemo ? 'demo' : 'info'}>
+        {metadata.isDemo ? 'Datos simulados' : 'Datos de fuente real'}
+      </Badge>
       <span>{metadata.source}</span>
       <span>
         Emisión real: {metadata.issuedAt ? formatLimaDate(metadata.issuedAt) : 'no disponible'}

@@ -10,11 +10,19 @@ export function ForecastProvenance({ availability }: { availability: ForecastAva
         <div>
           <h2 id="data-title">Estado de la información</h2>
           <p>
-            {availability.isDemo || availability.state === 'not_queried'
-              ? 'Aún no se ha consultado un pronóstico real.'
-              : availability.state === 'unavailable'
-                ? 'Pronóstico no disponible.'
-                : 'Pronóstico disponible.'}
+            {availability.state === 'unavailable'
+              ? availability.isDemo === true
+                ? 'Pronóstico no disponible en el escenario de demostración.'
+                : 'Pronóstico no disponible en este momento.'
+              : availability.state === 'not_queried'
+                ? availability.isDemo === true
+                  ? 'Aún no se ha consultado un pronóstico real.'
+                  : 'Todavía no se ha consultado el pronóstico.'
+                : availability.isDemo === true
+                  ? 'Pronóstico de demostración disponible.'
+                  : availability.isDemo === false
+                    ? 'Pronóstico real disponible.'
+                    : 'Pronóstico disponible.'}
           </p>
         </div>
       </div>

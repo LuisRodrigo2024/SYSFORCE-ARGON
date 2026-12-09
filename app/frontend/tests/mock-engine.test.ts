@@ -66,7 +66,7 @@ test('OP02, OP03 and the fine OP04 cell share the same source', async () => {
     time: '06:00',
   });
   assert.equal(
-    grids.grids[1].values[stage.syntheticCell.row][stage.syntheticCell.column],
+    grids.grids[1].values[stage.syntheticCell!.row][stage.syntheticCell!.column],
     localized.condition!.temperatureC,
   );
   assert.equal(grids.grids[0].rowZero, 'north');

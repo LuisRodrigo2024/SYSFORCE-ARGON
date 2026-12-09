@@ -6,7 +6,7 @@ export interface Stage {
   elapsedMinutes: number;
   coordinates: { latitude: number; longitude: number } | null;
   elevationMeters: number | null;
-  syntheticCell: { row: number; column: number };
+  syntheticCell: { row: number; column: number } | null;
 }
 export interface Itinerary {
   id: string;
@@ -27,7 +27,7 @@ export interface ForecastAvailability {
   validFrom: string | null;
   validTo: string | null;
   modelVersion: string | null;
-  isDemo: boolean;
+  isDemo: boolean | null;
 }
 export interface ServiceError {
   category: 'network' | 'unavailable' | 'unknown' | 'validation' | 'horizon' | 'coverage';
@@ -40,11 +40,12 @@ export interface ServiceError {
 export type Declaration = 'confirmed' | 'unavailable' | 'unknown';
 export type WeatherVariable = 'temperature' | 'humidity' | 'u' | 'v' | 'wind';
 export interface ServiceStatus extends ForecastAvailability {
-  timeZone: 'America/Lima';
+  timeZone: string;
   suggestedDate: string;
   availableTimes: string[];
-  samplingPolicy: 'previous-full-hour';
-  geographicCoverage: 'unverified';
+  samplingPolicy: string | null;
+  geographicCoverage: string | null;
+  warnings?: string[];
 }
 export interface WeatherPreferences {
   minTemperatureC: number | null;
@@ -84,8 +85,8 @@ export interface ForecastMetadata {
   generatedAt: string | null;
   modelVersion: string | null;
   validAt: string;
-  samplingPolicy: 'previous-full-hour';
-  spatialReference: 'synthetic-grid' | 'geographic-grid';
+  samplingPolicy: string;
+  spatialReference: string | null;
 }
 export interface WeatherCondition {
   temperatureC: number;
@@ -109,7 +110,7 @@ export interface LocalWeatherResponse {
   estimatedAt: string;
   dataState: 'available' | 'missing';
   reason: string | null;
-  syntheticCell: { row: number; column: number };
+  syntheticCell: { row: number; column: number } | null;
   condition: WeatherCondition | null;
   metadata: ForecastMetadata;
 }

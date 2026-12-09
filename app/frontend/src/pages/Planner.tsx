@@ -19,8 +19,9 @@ import { Field, Notice, PageHeading, Panel } from '../components/ui/Operational'
 import { Badge, Button } from '../components/ui/primitives';
 import { TimeField } from '../components/ui/TimeField';
 import type { Declaration, PlanningAlternative } from '../types/domain';
-import { addMinutes, localParts, localToIso } from '../lib/time';
+import { addMinutes, localToIso } from '../lib/time';
 import { formatDuration, formatLimaDate } from '../lib/format';
+import { forecastDateBounds, hasForecastAvailability } from '../lib/availability';
 
 const planningSections = [
   { id: 'planning-alternatives', label: 'Salidas', icon: CalendarDays },
@@ -38,7 +39,7 @@ const emptyDeparture = {
 } as const;
 
 export function Planner() {
-  const { data, draft, setDraft } = usePlanning();
+  const { data, draft, setDraft, retryAvailability } = usePlanning();
   const action = useEvaluationAction();
   const reducedMotion = useReducedMotion();
   const [view, setView] = useState({
@@ -91,6 +92,8 @@ export function Planner() {
     );
   if (data.status === 'error') return <PlannerLoadError />;
   const { catalog, availability } = data;
+  const forecastAvailable = hasForecastAvailability(availability);
+  const dateBounds = forecastDateBounds(availability);
   function updateAlternative(index: number, changes: Partial<PlanningAlternative>) {
     setDraft((previous) => ({
       ...previous,
@@ -100,7 +103,10 @@ export function Planner() {
   function selectItinerary(index: number, itineraryId: string) {
     setDraft((previous) => {
       const alternative = previous.alternatives[index];
-      const date = alternative.date || previous.alternatives[0]?.date || availability.suggestedDate;
+      const date =
+        alternative.date ||
+        previous.alternatives[0]?.date ||
+        (forecastAvailable ? availability.suggestedDate : '');
       const times = new Set(
         previous.alternatives
           .filter(
@@ -157,14 +163,27 @@ export function Planner() {
         title="Planificador de operaciones"
         description="Configura salidas y compara las condiciones que encontrará el grupo en cada etapa."
       />
-      <Notice>
-        Horizonte simulado:{' '}
-        <strong>
-          {formatLimaDate(availability.validFrom)} — {formatLimaDate(availability.validTo)}
-        </strong>
-        , hora de Perú. Cobertura geográfica por verificar; la demostración utiliza celdas
-        sintéticas.
-      </Notice>
+      {forecastAvailable ? (
+        <Notice>
+          Horizonte meteorológico disponible:{' '}
+          <strong>
+            {formatLimaDate(availability.validFrom)} - {formatLimaDate(availability.validTo)}
+          </strong>
+          , hora de Perú. La cobertura geográfica y el acceso de cada ruta deben verificarse.
+          {availability.isDemo === true && ' Los valores se identifican como datos simulados.'}
+        </Notice>
+      ) : (
+        <Notice warning>
+          El pronóstico meteorológico no está disponible. Puedes revisar y configurar itinerarios,
+          fechas, recursos, preferencias y restricciones; la evaluación se habilitará cuando el
+          servicio publique datos válidos.
+          <div>
+            <button type="button" className="button button-secondary" onClick={retryAvailability}>
+              Reintentar disponibilidad
+            </button>
+          </div>
+        </Notice>
+      )}
       <form
         noValidate
         onSubmit={(event) => {
@@ -291,8 +310,8 @@ export function Planner() {
                               aria-describedby={departureInvalid ? errorId : undefined}
                               type="date"
                               disabled={!itinerary}
-                              min={localParts(availability.validFrom!).date}
-                              max={localParts(availability.validTo!).date}
+                              min={dateBounds?.min}
+                              max={dateBounds?.max}
                               value={a.date}
                               onChange={(event) =>
                                 updateAlternative(index, { date: event.target.value })
@@ -582,7 +601,7 @@ export function Planner() {
                   type="submit"
                   className="button button-primary evaluate-button"
                   data-guide-target="evaluate-plan"
-                  disabled={action.loading}
+                  disabled={action.loading || !forecastAvailable}
                 >
                   <AnimatePresence initial={false}>
                     {action.loading && (
@@ -604,6 +623,12 @@ export function Planner() {
                       ? 'Evaluar alternativa'
                       : `Evaluar ${draft.alternatives.length} alternativas`}
                 </button>
+                {!forecastAvailable && (
+                  <p className="summary-footnote" role="status">
+                    La evaluación está pausada mientras no haya pronósticos válidos. Tu
+                    configuración se conserva y podrás retomarla cuando el servicio se recupere.
+                  </p>
+                )}
                 <p className="summary-footnote">
                   No confirma reservas, accesos ni seguridad. Tu configuración se conserva mientras
                   navegas.

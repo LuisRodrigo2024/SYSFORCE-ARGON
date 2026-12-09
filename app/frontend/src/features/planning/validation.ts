@@ -31,7 +31,8 @@ export function validateRequest(
       if (
         itinerary.stages.length === 0 ||
         itinerary.stages.some(
-          (stage) => !Number.isFinite(stage.elapsedMinutes) || !stage.syntheticCell,
+          (stage) =>
+            !Number.isFinite(stage.elapsedMinutes) || (!stage.syntheticCell && !stage.coordinates),
         )
       )
         errors[`${key}.coverage`] =
