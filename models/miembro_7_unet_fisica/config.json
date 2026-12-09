@@ -1,0 +1,65 @@
+{
+  "tipo": "cnn",
+  "variante": "unet_fisica",
+  "relief": [
+    "relieve_21km",
+    "relieve_9km",
+    "curvatura",
+    "rugosidad_9km",
+    "pendiente_este",
+    "pendiente_norte"
+  ],
+  "hour": true,
+  "frames": 5,
+  "pesos": [
+    "modelo_semilla0.pt",
+    "modelo_semilla1.pt",
+    "modelo_semilla2.pt",
+    "modelo_semilla3.pt"
+  ],
+  "ancho": 64,
+  "parametros": {
+    "canales": "dem_relieve_pendientes",
+    "hora": true,
+    "ventana": "centrada5",
+    "ancho": 64,
+    "estatico": 32,
+    "lineal_celda": true,
+    "perdida": "score",
+    "lr": 0.0007002870366975181,
+    "weight_decay": 1.90259035983207e-05,
+    "epocas": 30,
+    "lote": 32,
+    "peso_viento": 1.5,
+    "arquitectura": "unet",
+    "vida_media_dias": null,
+    "clim_reciente_dias": null
+  },
+  "semillas": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "modelo": "unet_fisica",
+  "perdida": "score",
+  "escala_anomalia": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+  ],
+  "entrenamiento": "2024-02-18 00 a 2024-06-30 23 UTC (2935 horas)",
+  "offsets": [
+    -2,
+    -1,
+    0,
+    1,
+    2
+  ],
+  "fisica": true,
+  "arquitectura": "unet",
+  "estatico": 32,
+  "lineal_celda": true,
+  "cabeza_kan": false
+}

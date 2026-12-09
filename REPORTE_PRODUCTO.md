@@ -10,15 +10,17 @@
 
 ## 1. ¿Qué modelo o arquitectura usaron?
 
-Describe tu modelo de downscaling: arquitectura (por ejemplo, CNN, U-Net, ConvLSTM, transformer), qué entradas usa (horas del GFS, relieve, variables extra creadas a partir de la data oficial), la función de pérdida y cómo validaste (qué corte temporal).
+Un ensamble de 7 redes convolucionales con capa física, de dos arquitecturas: 4 CNN que procesan el GFS en su grilla y lo llevan a la de 3 km con una interpolación fija, y 3 U-Net que trabajan directamente en la grilla de 3 km. La capa física arma una base antes de la red: la temperatura del GFS corregida por la diferencia de altura entre la celda de 27 km y la de 3 km, con un gradiente térmico aprendido para cada hora del día (inicia en el gradiente medido en el entrenamiento, ≈ −3,4 K/km), y la humedad relativa recalculada con Magnus a presión de vapor constante. La red predice la anomalía sobre esa base y la climatología de cada celda y hora.
+
+**Entradas:** las 4 variables del GFS en las horas t−2 a t (CNN) o t−2 a t+2 (U-Net), la hora del día y canales fijos del relieve a 3 km calculados del DEM oficial (relieve local a 9 y 21 km, pendientes, rugosidad, curvatura y diferencia con la altura media de la celda del GFS). **Pérdida:** error cuadrático de cada variable dividido entre su denominador oficial, igual que la métrica. **Validación:** cortes temporales con un día de separación; abril y mayo para buscar hiperparámetros (Optuna, más de 3 000 pruebas entre 13 modelos, incluidos Ridge, LightGBM, MLP y varias KAN) y la segunda quincena de junio, la más parecida al test de julio, para elegir. Los miembros difieren en arquitectura y en la forma de dar los datos (peso a lo reciente con vida media de 30 o 60 días, y línea base de los últimos 30 días); la combinación se eligió por selección voraz ajustada en mayo y comprobada en junio.
 
 | | |
 |---|---|
-| Arquitectura | |
-| Parámetros / tamaño de los pesos | |
-| Score en el leaderboard público | |
-| Score en tu validación local | |
-| Tiempo de inferencia (24 horas de pronóstico) y hardware | |
+| Arquitectura | Ensamble de 4 CNN y 3 U-Net con capa física, 4 semillas cada una (28 redes) |
+| Parámetros / tamaño de los pesos | 66 millones de parámetros · 260 MB (CNN: 0,75 M; U-Net: 4,5 M por red) |
+| Score en el leaderboard público | 0,50250 (CNN del starter: 0,46665) |
+| Score en tu validación local | 0,4905 en la segunda quincena de junio (no usada para entrenar los modelos de ese corte); 0,556 en abril y 0,511 en mayo |
+| Tiempo de inferencia (24 horas de pronóstico) y hardware | ≈ 9 s en CPU con 2 núcleos (carga de pesos: 1 s) |
 
 ## 2. ¿Para quién es y qué problema le resuelve?
 

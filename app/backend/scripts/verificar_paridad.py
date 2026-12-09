@@ -49,7 +49,9 @@ def verificar(test_npz: Path, submission: Path, engine=None, tolerance: float = 
         raise SystemExit(f"Horas del submission que no están en test.npz: {missing[:5]}…")
     W = starter_windows(X, times)
     idx = [pos[h] for h in hours]
-    Y = engine.predict(W[idx], times[idx])
+    # Se predicen todas las horas de test.npz, como en el notebook: los modelos que usan t+1 y t+2
+    # reconstruyen la serie horaria a partir de las ventanas (en producción el backend también entrega todas)
+    Y = engine.predict(W, times)[idx]
     hpos = {h: k for k, h in enumerate(hours)}
     diffs = {v: [] for v in VARS}
     for r in rows:
