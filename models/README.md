@@ -1,21 +1,22 @@
 # models/
 
-Pesos del modelo final de Kaggle: los mismos que generaron la submission elegida (score público **0,50250**) y los que carga el producto.
+Pesos del modelo final de Kaggle: los mismos que generaron la submission elegida (score público **0,50501**) y los que carga el producto.
 
-**Modelo.** Ensamble `argon-ensamble-fisico-v1` de 7 miembros, cada uno con 4 semillas (28 redes, 66 millones de parámetros, 260 MB):
+**Modelo.** Ensamble `argon-ensamble-fisico-v1-sesgo` de 7 miembros, cada uno con 4 semillas (28 redes, 66 millones de parámetros, 260 MB):
 
 | Miembros | Arquitectura | Forma de datos (vida media · línea base) |
 |---|---|---|
 | 1 a 4 | CNN con capa física (ancho 128) | 30 días · todo el periodo; 60 días · todo; sin peso · últimos 30 días; sin peso · todo |
 | 5 a 7 | U-Net con capa física (ancho 64) | 30 días · últimos 30 días; 60 días · últimos 30 días; sin peso · todo |
 
-Los siete pesan lo mismo en las cuatro variables (`pesos_miembros` en `config.json`).
+Los siete pesan lo mismo en las cuatro variables (`pesos_miembros` en `config.json`). A la predicción se le resta una corrección de sesgo (`sesgo.npy`): 0,25 veces el error medio por celda y hora UTC que tuvo el mismo ensamble, entrenado hasta el 14 de junio, del 16 al 30 de junio. Sin esa corrección el score público es 0,50250.
 
 **Archivos**
 
 | Archivo | Contenido |
 |---|---|
-| `config.json` | miembros, pesos por miembro y variable (RH, T, U, V) y origen de cada miembro |
+| `config.json` | miembros, pesos por miembro y variable (RH, T, U, V), origen de cada miembro y corrección de sesgo |
+| `sesgo.npy` | corrección de sesgo (24 horas UTC × 70 × 35 × 4), ya multiplicada por 0,25; las horas que no son múltiplo de 3 están interpoladas |
 | `miembro_k_*/` | `modelo_semilla*.pt` (solo pesos), `preprocesamiento.pt` (normalización, climatología, gradiente térmico inicial) y `config.json` (hiperparámetros) |
 | `sysforce_modelo.py` | arquitecturas y `Predictor`, el mismo código que generó la submission |
 | `argon_model.py` | adaptador para el backend (`cargar` y `predecir`, motor externo del producto) |

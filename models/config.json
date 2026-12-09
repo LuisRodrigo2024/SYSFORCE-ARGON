@@ -1,5 +1,5 @@
 {
-  "elegido": "ensamble_pesos",
+  "elegido": "argon-ensamble-fisico-v1-sesgo",
   "miembros": [
     "miembro_1_cnn_fisica",
     "miembro_2_cnn_fisica",
@@ -84,5 +84,10 @@
       "base": "unet_fisica_03",
       "config": "vida_no_clim_todo"
     }
-  ]
+  ],
+  "correccion_sesgo": {
+    "archivo": "sesgo.npy",
+    "beta": 0.25,
+    "descripcion": "0,25 x error medio (predicción - WRF) por celda y hora UTC del ensamble entrenado hasta el 14 de junio y evaluado del 16 al 30 de junio; se resta a la predicción. Horas intermedias interpoladas."
+  }
 }

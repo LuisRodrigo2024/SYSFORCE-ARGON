@@ -893,12 +893,18 @@ class Predictor:
         w = np.asarray(w, np.float64)
         self.member_weights = w / w.sum(axis=0)
         self.uses_future = any(m.uses_future for m in self.members)
+        # corrección de sesgo opcional: error medio (24 horas UTC, 70, 35, 4) que se resta a la predicción
+        corr = self.config.get("correccion_sesgo")
+        self.bias = np.load(directory / corr["archivo"]).astype(np.float32) if corr else None
         self.models = self.members[0].models if hasattr(self.members[0], "models") else []
 
     def predict_windows(self, W5, hours):
         Y = sum(w * m.predict_windows(W5, hours) for w, m in zip(self.member_weights, self.members))
         Y = np.asarray(Y, np.float32)
         Y[..., 0] = np.clip(Y[..., 0], 0, 100)
+        if self.bias is not None:      # mismo orden que la submission: recorte de RH, resta del sesgo y nuevo recorte
+            Y = Y - self.bias[np.asarray(hours, dtype=np.int64) % 24]
+            Y[..., 0] = np.clip(Y[..., 0], 0, 100)
         return Y
 
     def predict(self, X, times):

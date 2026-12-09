@@ -1,5 +1,5 @@
 {
-  "nombre": "argon-ensamble-fisico-v1",
+  "nombre": "argon-ensamble-fisico-v1-sesgo",
   "semillas": [
     0,
     1,
@@ -202,5 +202,10 @@
         "config": "vida_no_clim_todo"
       }
     }
-  ]
+  ],
+  "correccion_sesgo": {
+    "beta": 0.25,
+    "corte": "junio",
+    "tipo": "error medio por celda y hora UTC"
+  }
 }
