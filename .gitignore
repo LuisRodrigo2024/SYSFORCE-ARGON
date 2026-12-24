@@ -1,27 +1,48 @@
-# Data de la competencia: solo Kaggle/local; no se publica en GitHub.
+# Competition & confidential datasets (excluded from public repo)
 data/*
 !data/README.md
 *.npz
 *.csv
-# Los NPZ versionados en models son solo artefactos propios del modelo.
 !models/*.npz
-# Nunca permitir que un archivo de geometría de competencia se versionee.
 **/static.npz
 
-# Caché del GFS y salidas del producto
+# Forecast caches & runtime outputs
 gfs_cache.npz
 salidas/
+backend/data/
 
 # Python
 __pycache__/
-*.pyc
-.ipynb_checkpoints/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
 .venv/
 venv/
+*.egg-info/
 
-# Claves y entorno
+# Node / Frontend / Playwright
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/*.tsbuildinfo
+frontend/playwright-report/
+frontend/test-results/
+frontend/logs/
+
+# Secrets & local environment
 .env
+.env.*
+!.env.example
+!backend/.env.example
+!frontend/.env.example
 kaggle.json
 
-# Backend: base local y archivos de pronóstico generados
-app/backend/data/
+# Jupyter & OS artifacts
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+*.log
