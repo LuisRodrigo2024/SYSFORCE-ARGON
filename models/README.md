@@ -35,4 +35,4 @@ Y = P.predict(X, times)   # X: GFS horario consecutivo (N,17,13,4); times 'YYYYM
 
 Las U-Net usan las horas t-2 a t+2 del GFS: `predict` necesita la serie horaria completa. Si falta una hora vecina se repite la hora t. `static.npz` es data de la competencia y no se sube al repositorio: se copia desde Kaggle a `data/`.
 
-**Paridad con Kaggle:** `cd app/backend && ARGON_ENGINE=torch python scripts/verificar_paridad.py --submission ruta/a/submission.csv` debe terminar en `PARIDAD OK`.
+**Paridad con Kaggle:** `cd backend && ARGON_ENGINE=torch python scripts/verificar_paridad.py --submission ruta/a/submission.csv` debe terminar en `PARIDAD OK`.
