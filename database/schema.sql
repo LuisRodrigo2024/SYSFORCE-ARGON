@@ -1,13 +1,22 @@
--- ARGON · Esquema PostgreSQL (traducción directa de argon_model.dbml, diseño de Joel).
--- El backend crea estas tablas solo; este archivo sirve para revisarlas o crearlas a mano
--- (por ejemplo en el editor SQL de Supabase).
+-- ARGON · Esquema PostgreSQL (UTF-8)
+-- Incluye catálogo de rutas, trazabilidad de corridas/grillas y cuentas con control de acceso por rol.
+
+CREATE TABLE IF NOT EXISTS usuarios (
+  id            BIGSERIAL PRIMARY KEY,
+  email         VARCHAR(255) NOT NULL UNIQUE,
+  full_name     VARCHAR(160) NOT NULL,
+  password_hash VARCHAR(255) NOT NULL,
+  role          VARCHAR(20) NOT NULL CHECK (role IN ('admin', 'operator')),
+  is_active     BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_usuarios_role ON usuarios (role);
 
 CREATE TABLE IF NOT EXISTS rutas_catalogo (
-  id          BIGSERIAL PRIMARY KEY,
-  codigo      VARCHAR(40) UNIQUE,      -- agregado: id estable que usa el frontend
-  nombre      VARCHAR(160) NOT NULL,
-  descripcion TEXT,
-  -- agregados a la propuesta original (los necesita el frontend)
+  id               BIGSERIAL PRIMARY KEY,
+  codigo           VARCHAR(40) NOT NULL UNIQUE,
+  nombre           VARCHAR(160) NOT NULL,
+  descripcion      TEXT,
   tipo             VARCHAR(80) NOT NULL DEFAULT 'Recorrido',
   duracion_minutos INTEGER NOT NULL CHECK (duracion_minutos > 0),
   fuente           TEXT NOT NULL,
@@ -18,7 +27,7 @@ COMMENT ON TABLE rutas_catalogo IS 'Recorridos de referencia compartidos. No alm
 CREATE TABLE IF NOT EXISTS puntos_ruta_catalogo (
   ruta_id              BIGINT NOT NULL REFERENCES rutas_catalogo(id) ON DELETE CASCADE,
   orden                INTEGER NOT NULL CHECK (orden > 0),
-  codigo               VARCHAR(40),     -- agregado: id estable de la etapa en el frontend
+  codigo               VARCHAR(40),
   nombre               VARCHAR(160),
   minutos_desde_salida INTEGER NOT NULL CHECK (minutos_desde_salida >= 0),
   latitud              DECIMAL(9,6) NOT NULL CHECK (latitud BETWEEN -90 AND 90),
@@ -33,9 +42,8 @@ CREATE TABLE IF NOT EXISTS corridas_pronostico (
   huella_pesos_sha256 CHAR(64) NOT NULL,
   gfs_emitido_en_utc  TIMESTAMPTZ NOT NULL,
   generado_en_utc     TIMESTAMPTZ NOT NULL,
-  -- agregados: trazabilidad
-  fuente_emision      VARCHAR(20) NOT NULL DEFAULT 'estimada',  -- open-meteo-meta | estimada
-  motor               VARCHAR(20) NOT NULL DEFAULT 'mock-rules' -- mock-rules | torch | externo
+  fuente_emision      VARCHAR(20) NOT NULL DEFAULT 'estimada',
+  motor               VARCHAR(20) NOT NULL DEFAULT 'mock-rules'
 );
 CREATE INDEX IF NOT EXISTS idx_corrida_ciclo_generacion ON corridas_pronostico (gfs_emitido_en_utc, generado_en_utc);
 CREATE INDEX IF NOT EXISTS idx_corrida_version_pesos ON corridas_pronostico (version_modelo, huella_pesos_sha256);

@@ -25,10 +25,9 @@ Cada descarga de la grilla completa cuenta como ~221 llamadas (una por punto).
 Regla de la hackathon: esta función es SOLO para el producto (datos actuales).
 No la uses para bajar más data de entrenamiento ni para la submission de Kaggle.
 """
-import json
 import os
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import numpy as np
 import requests
@@ -91,7 +90,7 @@ def get_gfs_forecast(forecast_hours=48, past_hours=2, start_date=None, end_date=
             return d["X"], d["times"]
 
     LA, LO = np.meshgrid(LATS, LONS, indexing="ij")
-    pts = list(zip(LA.ravel().tolist(), LO.ravel().tolist()))
+    pts = list(zip(LA.ravel().tolist(), LO.ravel().tolist(), strict=True))
     series, times = {}, None
     for i in range(0, len(pts), chunk):
         sub = pts[i:i + chunk]
@@ -99,7 +98,7 @@ def get_gfs_forecast(forecast_hours=48, past_hours=2, start_date=None, end_date=
                           start_date, end_date)
         if start_date and i + chunk < len(pts):
             time.sleep(5)   # rangos largos pesan más en el límite de la API
-        for (a, b), j in zip(sub, js):
+        for (a, b), j in zip(sub, js, strict=True):
             h = j["hourly"]
             times = h["time"]
             ws = np.array(h["wind_speed_10m"], dtype=float)
@@ -139,4 +138,4 @@ if __name__ == "__main__":
     print("X:", X.shape, "| desde", t[0], "hasta", t[-1], "UTC")
     for c, v in enumerate(VARS):
         print(f"  {v}: min {X[..., c].min():7.2f}  media {X[..., c].mean():7.2f}  max {X[..., c].max():7.2f}")
-    print("Ahora (UTC):", datetime.now(timezone.utc).strftime("%Y%m%d%H"))
+    print("Ahora (UTC):", datetime.now(UTC).strftime("%Y%m%d%H"))

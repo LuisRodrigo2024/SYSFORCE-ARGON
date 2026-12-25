@@ -1,4 +1,6 @@
 """La prueba de paridad detecta coincidencia y diferencia; el motor externo respeta su contrato."""
+from __future__ import annotations
+
 import csv
 import sys
 from pathlib import Path
@@ -11,14 +13,15 @@ from conftest import fake_gfs  # noqa: E402
 
 
 def _fake_test_and_submission(tmp_path, engine, perturb=0.0):
+    from verificar_paridad import starter_windows
+
     X, t = fake_gfs(12)
     np.savez(tmp_path / "test.npz", X=X, times=t)
-    from verificar_paridad import starter_windows
     W = starter_windows(X, t)
     hours = t[::3]
     idx = [list(t).index(h) for h in hours]
     Y = engine.predict(W[idx], hours)
-    with open(tmp_path / "submission.csv", "w", newline="") as fh:
+    with open(tmp_path / "submission.csv", "w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh)
         w.writerow(["id", "RH", "T", "U", "V"])
         for k, h in enumerate(hours):
@@ -28,8 +31,10 @@ def _fake_test_and_submission(tmp_path, engine, perturb=0.0):
 
 
 def test_paridad_ok_y_falla(tmp_path):
-    from argon_api.engines import MockEngine
     from verificar_paridad import verificar
+
+    from argon_api.services.engines import MockEngine
+
     eng = MockEngine()
     _fake_test_and_submission(tmp_path, eng)
     assert verificar(tmp_path / "test.npz", tmp_path / "submission.csv", engine=eng)["ok"]
@@ -37,18 +42,24 @@ def test_paridad_ok_y_falla(tmp_path):
     assert not verificar(tmp_path / "test.npz", tmp_path / "submission.csv", engine=eng)["ok"]
 
 
-def test_motor_externo(tmp_path, monkeypatch):
-    from argon_api import geometry
-    from argon_api.engines import ExternalEngine
+def test_motor_externo(tmp_path):
+    from argon_api.services import geometry
+    from argon_api.services.engines import ExternalEngine
+    from argon_api.services.pipeline_service import windows_by_timestamp
+
     (tmp_path / "argon_model.py").write_text(
         "import numpy as np\nVERSION='brian-v9'\n"
         "def cargar(static, carpeta):\n    return {'dem': static['dem']}\n"
-        "def predecir(estado, Xw, times):\n    return np.full((len(Xw),70,35,4), 1.0, np.float32)\n")
+        "def predecir(estado, Xw, times):\n    return np.full((len(Xw),70,35,4), 1.0, np.float32)\n",
+        encoding="utf-8",
+    )
     (tmp_path / "modelo.pt").write_bytes(b"pesos")
-    fake_geo = geometry._synthetic().__class__(**{**geometry._synthetic().__dict__, "is_official": True})
+    syn = geometry._synthetic()
+    fake_geo = geometry.Geometry(
+        syn.gfs_lats, syn.gfs_lons, syn.wrf_lats, syn.wrf_lons, syn.dem, True
+    )
     eng = ExternalEngine(tmp_path / "argon_model.py", geo=fake_geo)
     X, t = fake_gfs(4)
-    from argon_api.pipeline import windows_by_timestamp
     W, _, tk = windows_by_timestamp(X, t)
     assert eng.predict(W, tk).shape == (len(W), 70, 35, 4)
     assert eng.version == "brian-v9" and len(eng.weights_sha256) == 64
