@@ -17,7 +17,7 @@ services:
     healthCheckPath: /api/salud
     envVars:
       - key: PYTHON_VERSION
-        value: "3.11.9"
+        value: "3.12.8"
       - key: ARGON_ENGINE
         value: mock
       - key: ARGON_ADMIN_TOKEN
