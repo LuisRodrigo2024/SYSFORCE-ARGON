@@ -1,6 +1,9 @@
 # Documentación ARGON
 
-- [Arquitectura del sistema](architecture.md) *(disponible tras el cierre de la Fase 4)*
+- [Arquitectura del sistema](architecture.md)
+- [Registro de cambios (Changelog)](../CHANGELOG.md)
+- [Colección Postman v2.1](postman/ARGON_API.postman_collection.json)
+- [Capturas en vivo de la aplicación](screenshots/)
 - [Especificación funcional](ESPECIFICACION_FUNCIONAL.md)
 - [Reporte técnico del producto y modelo](PRODUCT_REPORT.md)
 - [Checklist de ejecución local y despliegue](DEPLOYMENT_CHECKLIST.md)
