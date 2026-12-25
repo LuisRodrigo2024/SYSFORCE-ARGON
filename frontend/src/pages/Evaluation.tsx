@@ -227,8 +227,10 @@ export function Evaluation() {
         >
           <StageTable stages={selected.stages} />
           <p className="muted sampling-note">
-            Muestreo provisional: hora completa anterior, sin interpolación. Las celdas son
-            sintéticas y la cobertura geográfica no está verificada.
+            Muestreo: hora completa anterior, sin interpolación.{' '}
+            {response.metadata.spatialReference === 'geographic-grid'
+              ? 'Celdas nativas de 3 km asignadas por distancia real.'
+              : 'Referencia espacial sintética (sin static.npz).'}
           </p>
         </Panel>
       </ReadingTransition>

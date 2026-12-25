@@ -1,5 +1,6 @@
+import { API_BASE_URL, IS_HTTP_BACKEND_ENABLED } from '../config/env.ts';
 import { createMockProvider } from '../mocks/mock-provider.ts';
-import { createWeatherDemoHttp } from './weather-demo-http.ts';
+import { createArgonHttpProvider } from './argon-http-provider.ts';
 import type {
   EvaluationRequest,
   EvaluationResponse,
@@ -24,8 +25,9 @@ export interface ProductService {
   getModelInformation(signal?: AbortSignal): Promise<ModelInformation>;
 }
 
-const demoApiUrl = String(import.meta.env.VITE_ARGON_DEMO_API_URL ?? '').trim();
-export const usesWeatherDemoApi = Boolean(demoApiUrl);
-export const productService: ProductService = demoApiUrl
-  ? createWeatherDemoHttp(demoApiUrl)
+export const usesHttpBackend = IS_HTTP_BACKEND_ENABLED;
+export const usesWeatherDemoApi = IS_HTTP_BACKEND_ENABLED;
+
+export const productService: ProductService = IS_HTTP_BACKEND_ENABLED
+  ? createArgonHttpProvider(API_BASE_URL)
   : createMockProvider();

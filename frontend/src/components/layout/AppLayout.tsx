@@ -1,12 +1,25 @@
 import { LayoutGroup, motion, useReducedMotion } from 'motion/react';
 import { useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { CircleHelp, ClipboardList, Menu, Mountain, Scale, X } from 'lucide-react';
+import {
+  CircleHelp,
+  ClipboardList,
+  LogIn,
+  LogOut,
+  Menu,
+  Mountain,
+  Scale,
+  Shield,
+  X,
+} from 'lucide-react';
+import { useAuth } from '../../app/auth-context';
+import { usePlanning } from '../../app/planning-context';
 import { mainNavigation, screenInfo } from '../../config/navigation';
+import { IS_HTTP_BACKEND_ENABLED } from '../../config/env';
 import { ArgonMark } from '../ui/ArgonMark';
 import { GuideTour } from './GuideTour';
 
-const navigation = [
+const baseNavigation = [
   ...mainNavigation,
   { path: '/comparar', label: 'Evaluación', icon: Scale },
   { path: '/ficha', label: 'Ficha de salida', icon: ClipboardList },
@@ -26,7 +39,7 @@ function markGuideSeen() {
   try {
     localStorage.setItem(storageKey, '1');
   } catch {
-    // La guía también se puede cerrar si el navegador bloquea el almacenamiento.
+    // Ignore storage unavailability
   }
 }
 
@@ -34,8 +47,18 @@ export function AppLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
+  const { user, isAuthenticated, logout, hasRole } = useAuth();
+  const { data } = usePlanning();
   const [guideOpen, setGuideOpen] = useState(() => location.pathname === '/' && !hasSeenGuide());
   const reducedMotion = useReducedMotion();
+
+  const navigation = hasRole('admin')
+    ? [...baseNavigation, { path: '/admin', label: 'Administración', icon: Shield }]
+    : baseNavigation;
+
+  const isDemo =
+    data.status === 'ready' ? data.availability.isDemo !== false : !IS_HTTP_BACKEND_ENABLED;
+
   function closeGuide(skipped: boolean) {
     markGuideSeen();
     setGuideOpen(false);
@@ -45,6 +68,7 @@ export function AppLayout() {
       });
     }
   }
+
   return (
     <div className={`app-shell${guideOpen ? ' guide-active' : ''}`}>
       <a className="skip-link" href="#main-content">
@@ -113,11 +137,31 @@ export function AppLayout() {
               Cordillera Blanca<small>ÁNCASH, PERÚ</small>
             </span>
           </div>
-          <p>
-            Cada recorrido es distinto.
-            <br />
-            Cada hora también.
-          </p>
+          <div className="session-box">
+            {isAuthenticated && user ? (
+              <>
+                <div className="session-user">
+                  <strong>{user.fullName}</strong>
+                  <small>{user.role}</small>
+                </div>
+                <button
+                  type="button"
+                  className="session-action"
+                  onClick={() => {
+                    logout();
+                    setMenuOpen(false);
+                    navigate('/');
+                  }}
+                >
+                  <LogOut size={14} aria-hidden="true" /> Cerrar sesión
+                </button>
+              </>
+            ) : (
+              <Link to="/login" className="session-action" onClick={() => setMenuOpen(false)}>
+                <LogIn size={14} aria-hidden="true" /> Iniciar sesión
+              </Link>
+            )}
+          </div>
           <div className="project-credit">
             SYSFORCE <span>/</span> ARGON 2026
           </div>
@@ -134,7 +178,11 @@ export function AppLayout() {
           </nav>
           <span className="demo-indicator">
             <span />
-            Modo demostración — Datos simulados
+            {IS_HTTP_BACKEND_ENABLED
+              ? isDemo
+                ? 'Backend conectado · Motor demo'
+                : 'Backend operativo · Modelo ARGON'
+              : 'Modo offline — Datos simulados'}
           </span>
         </header>
         <main

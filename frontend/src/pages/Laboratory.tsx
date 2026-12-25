@@ -53,13 +53,20 @@ export function Laboratory() {
   const information = useQuery(loadInformation);
   const gridResponse = query.state.status === 'ready' ? query.state.value : null;
   const info = variableInfo[variable];
+  const isDemo = gridResponse?.isDemo ?? availability?.isDemo !== false;
   return (
     <div className="page operational-page laboratory-page">
       <PageHeading
         id="S06"
         title="Laboratorio del modelo"
         description="Compara el detalle de dos grillas relacionadas para una misma variable y hora válida."
-        actions={<Badge tone="demo">Matrices sintéticas · Sin georreferenciación</Badge>}
+        actions={
+          <Badge tone={isDemo ? 'demo' : 'info'}>
+            {availability?.geographicCoverage === 'verified'
+              ? 'Grillas georreferenciadas · 27 km → 3 km'
+              : 'Matrices 27 km → 3 km · Cobertura sintética'}
+          </Badge>
+        }
       />
       {data.status === 'loading' && (
         <Feedback kind="loading" message="Consultando disponibilidad de grillas…" />
@@ -178,6 +185,7 @@ export function Laboratory() {
                     grid={grid}
                     scale={gridResponse.scale}
                     unit={info.unit}
+                    isDemo={gridResponse.isDemo}
                   />
                 ))}
               </div>
@@ -207,23 +215,31 @@ export function Laboratory() {
                 </span>
               </div>
               <p className="muted">
-                La entrada simulada promedia muestras del mismo campo sintético que genera la
-                salida. No son dos imágenes aleatorias y no demuestran mejora de precisión del
-                modelo real.
+                {isDemo
+                  ? 'El motor activo genera una grilla de desarrollo para validar el flujo completo sin requerir los pesos PyTorch en memoria.'
+                  : 'El ensamble neuronal transforma la grilla GFS en campos regionales de 3 km utilizando el relieve del dominio.'}
               </p>
             </Panel>
             <Panel title="Trazabilidad y límites">
               <dl className="compact-dl">
                 <div>
                   <dt>Coordenadas oficiales</dt>
-                  <dd>Pendientes de verificar</dd>
+                  <dd>
+                    {availability?.geographicCoverage === 'verified'
+                      ? 'Verificadas (static.npz)'
+                      : 'Pendientes de static.npz'}
+                  </dd>
                 </div>
                 <div>
-                  <dt>Emisión / generación real</dt>
-                  <dd>No disponible</dd>
+                  <dt>Emisión GFS</dt>
+                  <dd>
+                    {availability?.issuedAt
+                      ? formatLimaDate(availability.issuedAt)
+                      : 'No disponible'}
+                  </dd>
                 </div>
                 <div>
-                  <dt>Versión del modelo real</dt>
+                  <dt>Versión del modelo</dt>
                   <dd>
                     {information.state.status === 'ready'
                       ? (information.state.value.modelVersion ?? 'Sin conectar')
@@ -231,19 +247,23 @@ export function Laboratory() {
                   </dd>
                 </div>
                 <div>
-                  <dt>Métricas reales</dt>
+                  <dt>Huella / métricas</dt>
                   <dd>
-                    {information.state.status === 'ready' && information.state.value.metrics
-                      ? 'Disponibles'
-                      : 'No disponibles'}
+                    {information.state.status === 'ready' && information.state.value.weightsSha256
+                      ? `${information.state.value.weightsSha256.slice(0, 12)}…`
+                      : information.state.status === 'ready' && information.state.value.metrics
+                        ? 'Disponibles'
+                        : 'No disponibles'}
                   </dd>
                 </div>
               </dl>
             </Panel>
           </div>
           <Notice warning>
-            Mayor resolución espacial no garantiza mayor exactitud. Esta demostración no representa
-            resultados del modelo de Kaggle ni una cobertura geográfica validada.
+            Mayor resolución espacial no garantiza mayor exactitud.{' '}
+            {isDemo
+              ? 'El modo actual utiliza un motor de demostración.'
+              : 'Consulta siempre los metadatos de emisión y cobertura de cada corrida.'}
           </Notice>
         </>
       )}
