@@ -1,7 +1,19 @@
-import type { ProductService } from './product-service';
-import { ProductServiceFailure } from './errors';
-import type { LocalWeatherResponse, ServiceStatus, WeatherCondition } from '../types/domain';
-import { isLimaDate, localParts } from '../lib/time';
+import type { ProductService } from './product-service.ts';
+import { apiRequest } from './api-client.ts';
+import { ProductServiceFailure } from './errors.ts';
+import type {
+  EvaluationRequest,
+  EvaluationResponse,
+  GridRequest,
+  GridResponse,
+  Itinerary,
+  LocalWeatherRequest,
+  LocalWeatherResponse,
+  ModelInformation,
+  ServiceStatus,
+  WeatherCondition,
+} from '../types/domain.ts';
+import { isLimaDate, localParts } from '../lib/time.ts';
 
 type JsonRecord = Record<string, unknown>;
 
@@ -81,6 +93,7 @@ export function normalizeAvailability(value: unknown): ServiceStatus {
     availableTimes,
     samplingPolicy: nullableText(raw.samplingPolicy),
     geographicCoverage: nullableText(raw.geographicCoverage),
+    issuedAgeHours: typeof raw.issuedAgeHours === 'number' ? raw.issuedAgeHours : null,
     warnings: Array.isArray(raw.warnings)
       ? raw.warnings.filter((warning): warning is string => typeof warning === 'string')
       : [],
@@ -117,6 +130,7 @@ export function normalizeLocalWeather(value: unknown): LocalWeatherResponse {
         uMps: rawCondition.uMps as number,
         vMps: rawCondition.vMps as number,
         windDirectionDegrees: rawCondition.windDirectionDegrees as number,
+        windMps: typeof rawCondition.windMps === 'number' ? rawCondition.windMps : undefined,
       }
     : null;
   const validAt = validTimestamp(metadata.validAt) ?? validTimestamp(raw.estimatedAt);
@@ -151,64 +165,51 @@ export function normalizeLocalWeather(value: unknown): LocalWeatherResponse {
       validAt,
       samplingPolicy: nullableText(metadata.samplingPolicy) ?? 'No especificada',
       spatialReference: nullableText(metadata.spatialReference),
+      issuedAgeHours: typeof metadata.issuedAgeHours === 'number' ? metadata.issuedAgeHours : null,
+      warnings: Array.isArray(metadata.warnings)
+        ? metadata.warnings.filter((w): w is string => typeof w === 'string')
+        : [],
     },
   };
 }
 
-export function createWeatherDemoHttp(base: string): ProductService {
-  const root = base.replace(/\/+$/, '');
-
-  async function call<T>(path: string, signal?: AbortSignal, body?: unknown): Promise<T> {
-    let response: Response;
-    try {
-      response = await fetch(`${root}/api/${path}`, {
-        signal,
-        ...(body === undefined
-          ? {}
-          : {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(body),
-            }),
-      });
-    } catch (error) {
-      if (signal?.aborted) throw error;
-      throw new ProductServiceFailure({
-        category: 'network',
-        message: 'No pudimos conectar con el backend meteorológico de prueba.',
-        retryable: true,
-      });
-    }
-    const data = await response.json().catch(() => null);
-    if (!response.ok || !data) {
-      throw new ProductServiceFailure(
-        data && typeof data.category === 'string' && typeof data.message === 'string'
-          ? data
-          : {
-              category: 'unavailable',
-              message: 'El backend meteorológico de prueba no está disponible.',
-              retryable: true,
-            },
-      );
-    }
-    if (path === 'disponibilidad') return normalizeAvailability(data) as T;
-    if (path !== 'itinerarios' && typeof asRecord(data).isDemo !== 'boolean') {
-      throw new ProductServiceFailure({
-        category: 'unavailable',
-        message: 'El backend no indicó si la respuesta es real o de demostración.',
-        retryable: false,
-      });
-    }
-    if (path === 'clima-puntual') return normalizeLocalWeather(data) as T;
-    return data as T;
-  }
+export function createArgonHttpProvider(baseUrl: string): ProductService {
+  const root = baseUrl.replace(/\/+$/, '');
 
   return {
-    getItineraries: (signal) => call('itinerarios', signal),
-    getAvailability: (signal) => call('disponibilidad', signal),
-    getLocalWeather: (request, signal) => call('clima-puntual', signal, request),
-    evaluate: (request, signal) => call('evaluaciones', signal, request),
-    getGrids: (request, signal) => call(`grillas?${new URLSearchParams({ ...request })}`, signal),
-    getModelInformation: (signal) => call('modelo', signal),
+    getItineraries: (signal) =>
+      apiRequest<Itinerary[]>('/api/itinerarios', { baseUrl: root, signal, skipAuth: true }),
+    getAvailability: async (signal) => {
+      const raw = await apiRequest<unknown>('/api/disponibilidad', {
+        baseUrl: root,
+        signal,
+        skipAuth: true,
+      });
+      return normalizeAvailability(raw);
+    },
+    getLocalWeather: async (request: LocalWeatherRequest, signal) => {
+      const raw = await apiRequest<unknown>('/api/clima-puntual', {
+        baseUrl: root,
+        method: 'POST',
+        body: request,
+        signal,
+        skipAuth: true,
+      });
+      return normalizeLocalWeather(raw);
+    },
+    evaluate: (request: EvaluationRequest, signal) =>
+      apiRequest<EvaluationResponse>('/api/evaluaciones', {
+        baseUrl: root,
+        method: 'POST',
+        body: request,
+        signal,
+      }),
+    getGrids: (request: GridRequest, signal) =>
+      apiRequest<GridResponse>(`/api/grillas?${new URLSearchParams({ ...request })}`, {
+        baseUrl: root,
+        signal,
+      }),
+    getModelInformation: (signal) =>
+      apiRequest<ModelInformation>('/api/modelo', { baseUrl: root, signal, skipAuth: true }),
   };
 }

@@ -1394,3 +1394,133 @@
     font-size: 0.62em;
   }
 }
+
+.session-box {
+  margin: 18px 0 14px;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid #ffffff1c;
+  background: #ffffff08;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.session-user strong {
+  display: block;
+  color: #f3f3f3;
+  font-size: 11px;
+  line-height: 1.3;
+}
+.session-user small {
+  display: inline-block;
+  margin-top: 2px;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: #98e5cf;
+}
+.session-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #dcdcdc;
+  background: #ffffff12;
+  border: 1px solid #ffffff1e;
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+  font-size: 11px;
+  cursor: pointer;
+  text-decoration: none;
+  justify-content: center;
+}
+.session-action:hover {
+  background: #ffffff22;
+  color: #fff;
+}
+
+.auth-grid,
+.admin-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.auth-mode-switch {
+  display: flex;
+  gap: 8px;
+}
+.demo-accounts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.demo-account-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: #fafbfc;
+}
+.demo-account-card strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+.demo-account-card code {
+  font-size: 11px;
+  background: #edf1f4;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.table-scroll {
+  overflow-x: auto;
+}
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.admin-table th,
+.admin-table td {
+  text-align: left;
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--border);
+}
+.admin-table th {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.admin-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.admin-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.admin-list li strong {
+  display: block;
+  font-size: 12px;
+}
+.admin-list li small {
+  color: var(--text-muted);
+  font-size: 11px;
+}

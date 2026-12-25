@@ -252,7 +252,11 @@ export function Explorer() {
                   <TerrainArt variant={selected.illustration} />
                 </div>
                 <div>
-                  <Badge tone="demo">Ejemplo ficticio seleccionado</Badge>
+                  <Badge tone={selected.coverage === 'verified' ? 'info' : 'demo'}>
+                    {selected.coverage === 'verified'
+                      ? 'Itinerario verificado'
+                      : 'Itinerario de referencia'}
+                  </Badge>
                   <h2>{selected.name}</h2>
                   <p>{selected.description}</p>
                   <span>

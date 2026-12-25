@@ -16,13 +16,12 @@
     "test:ui": "playwright test --ui",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test:unit": "node --test tests/mock-engine.test.ts",
+    "test:unit": "node --test tests/*.test.ts",
     "examples": "node scripts/export-examples.ts"
   },
   "dependencies": {
     "@fontsource/inter": "^5.2.0",
     "@fontsource/manrope": "^5.2.0",
-    "buildsol": "0.1.1",
     "lucide-react": "^0.468.0",
     "motion": "^15.0.1",
     "react": "^19.2.0",

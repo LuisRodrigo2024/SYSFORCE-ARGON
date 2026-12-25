@@ -7,14 +7,19 @@ export function GridPanel({
   grid,
   scale,
   unit,
+  isDemo = true,
 }: {
   grid: WeatherGrid;
   scale: { min: number; max: number };
   unit: string;
+  isDemo?: boolean;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [cell, setCell] = useState({ row: 0, column: 0 });
-  const title = grid.kind === 'gfs' ? 'GFS original · Simulado' : 'ARGON · Simulado';
+  const title =
+    grid.kind === 'gfs'
+      ? `GFS original${isDemo ? ' · Simulado' : ''}`
+      : `ARGON${isDemo ? ' · Simulado' : ' · 3 km'}`;
   const prefix = grid.kind;
   const missing = grid.values.reduce(
     (total, row) => total + row.filter((value) => value === null).length,
@@ -149,12 +154,13 @@ export function GridPanel({
       </div>
       <p id={`${prefix}-availability`} className="grid-availability">
         {missing === 0
-          ? `${grid.rows * grid.columns} celdas con datos simulados`
+          ? `${grid.rows * grid.columns} celdas ${isDemo ? 'con datos simulados' : 'válidas disponibles'}`
           : `${missing} de ${grid.rows * grid.columns} celdas sin datos · No se interpolan`}
       </p>
       <p className="muted">
         Datos: fila 0 al {grid.rowZero === 'north' ? 'norte' : 'sur'} · Columna 0 al oeste.
-        Visualización: norte arriba. Referencia espacial sintética.
+        Visualización: norte arriba.{' '}
+        {grid.coordinates ? `CRS ${grid.coordinates.crs}.` : 'Referencia espacial sintética.'}
       </p>
     </section>
   );

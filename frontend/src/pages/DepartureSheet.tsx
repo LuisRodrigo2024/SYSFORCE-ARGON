@@ -54,7 +54,9 @@ export function DepartureSheet() {
   const format = (value: number | null, unit: string) =>
     value === null ? 'sin datos' : `${value.toFixed(1)} ${unit}`;
   const text = [
-    'ARGON — FICHA DE DEMOSTRACIÓN. DATOS SIMULADOS.',
+    response.isDemo
+      ? 'ARGON — FICHA DE DEMOSTRACIÓN. DATOS SIMULADOS.'
+      : 'ARGON — FICHA OPERATIVA DE SALIDA.',
     ...(outdated
       ? ['EVALUACIÓN ANTERIOR: la configuración cambió. Reevalúa antes de utilizar esta ficha.']
       : []),
@@ -68,8 +70,8 @@ export function DepartureSheet() {
     ),
     `Preferencias: ${preferenceLabels[selected.summary.preference]}. Restricciones: ${operationalLabels[selected.operational.state]}.`,
     `Indicaciones del operador: ${response.request.operatorNotes || 'Sin indicaciones declaradas.'}`,
-    'Fuente: escenario sintético ARGON. Emisión y modelo real: no disponibles. Avisos oficiales: no consultados.',
-    'No certifica seguridad, disponibilidad ni acceso. Cobertura y coordenadas geográficas no verificadas.',
+    `Fuente: ${response.metadata.source}. Modelo: ${response.metadata.modelVersion ?? 'sin versión'}. Avisos oficiales: no consultados.`,
+    'No certifica seguridad, disponibilidad ni acceso.',
   ].join('\n');
   function selectSummary() {
     if (copyPanel.current) copyPanel.current.open = true;
@@ -137,7 +139,9 @@ export function DepartureSheet() {
                 <ArgonMark />
                 <span>ARGON</span>
               </div>
-              <Badge tone="demo">Datos simulados</Badge>
+              <Badge tone={response.isDemo ? 'demo' : 'info'}>
+                {response.isDemo ? 'Datos simulados' : 'Pronóstico ARGON'}
+              </Badge>
             </div>
             <p className="departure-kicker">Ficha de salida</p>
             <h2 id="departure-document-title">{selected.itineraryName}</h2>
@@ -237,7 +241,13 @@ export function DepartureSheet() {
           </div>
         </article>
       </ReadingTransition>
-      {!outdated && <TripCompanion key={JSON.stringify([response.id, selected.id])} trip={selected} isDemo={response.isDemo} />}
+      {!outdated && (
+        <TripCompanion
+          key={JSON.stringify([response.id, selected.id])}
+          trip={selected}
+          isDemo={response.isDemo}
+        />
+      )}
       <div className="sheet-screen-controls departure-screen-footer">
         <details className="sheet-copy-panel" ref={copyPanel}>
           <summary>Ver resumen para copiar</summary>

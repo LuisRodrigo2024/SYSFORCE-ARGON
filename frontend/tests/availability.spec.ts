@@ -1,6 +1,6 @@
 import { test, expect } from './fixtures';
 import type { Route } from '@playwright/test';
-import { normalizeAvailability, normalizeLocalWeather } from '../src/services/weather-demo-http';
+import { normalizeAvailability, normalizeLocalWeather } from '../src/services/argon-http-provider';
 import { demoCatalog } from '../src/mocks/catalog';
 import { addMinutes, localParts, sampleHour } from '../src/lib/time';
 import { hasForecastAvailability } from '../src/lib/availability';
@@ -149,7 +149,7 @@ test('simulated live-style forecast keeps its demo provenance', async () => {
 
 test('available catalog stays navigable while forecast is unavailable', async ({ page }) => {
   test.skip(process.env.ARGON_API_FIXTURE !== '1', 'Run with ARGON_API_FIXTURE=1.');
-  const apiOrigin = new URL(process.env.VITE_ARGON_DEMO_API_URL ?? 'http://argon.test').origin;
+  const apiOrigin = new URL(process.env.VITE_API_BASE_URL ?? 'http://argon.test').origin;
   let weatherRequests = 0;
   await page.route(apiOrigin + '/api/itinerarios', (route) => fulfillJson(route, demoCatalog));
   await page.route(apiOrigin + '/api/disponibilidad', (route) =>
@@ -184,7 +184,7 @@ test('availability retry recovers into a real forecast without losing provenance
   page,
 }) => {
   test.skip(process.env.ARGON_API_FIXTURE !== '1', 'Run with ARGON_API_FIXTURE=1.');
-  const apiOrigin = new URL(process.env.VITE_ARGON_DEMO_API_URL ?? 'http://argon.test').origin;
+  const apiOrigin = new URL(process.env.VITE_API_BASE_URL ?? 'http://argon.test').origin;
   let availabilityReads = 0;
   await page.route(apiOrigin + '/api/itinerarios', (route) => fulfillJson(route, demoCatalog));
   await page.route(apiOrigin + '/api/disponibilidad', (route) => {
@@ -257,7 +257,7 @@ test('all six direct screens load and survive reload with unavailable forecast',
   page,
 }) => {
   test.skip(process.env.ARGON_API_FIXTURE !== '1', 'Run with ARGON_API_FIXTURE=1.');
-  const apiOrigin = new URL(process.env.VITE_ARGON_DEMO_API_URL ?? 'http://argon.test').origin;
+  const apiOrigin = new URL(process.env.VITE_API_BASE_URL ?? 'http://argon.test').origin;
   await page.route(apiOrigin + '/api/itinerarios', (route) => fulfillJson(route, demoCatalog));
   await page.route(apiOrigin + '/api/disponibilidad', (route) =>
     fulfillJson(route, renderUnavailable),
